@@ -139,3 +139,23 @@ node --check content/storage.js
 ```
 
 接著在 `chrome://extensions` 重新載入擴充功能，並於 IKEA 台灣、香港及 Planner 頁面實際測試。
+
+### 重新錄製操作示範
+
+錄影腳本會啟動獨立 Chromium、自動操作商品收藏與 PDF 匯出流程，再使用 FFmpeg 產生 README 使用的 MP4、GIF 與預覽圖。
+
+先安裝錄影工具：
+
+```bash
+python -m pip install playwright
+playwright install chromium
+brew install ffmpeg
+```
+
+執行：
+
+```bash
+python scripts/record-demo.py
+```
+
+腳本會建立暫存的擴充功能副本處理 PDF 錄影，不會修改正式原始碼；完成後會直接更新 `docs/assets/` 內的三個示範素材。
