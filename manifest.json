@@ -3,7 +3,7 @@
   "name": "IKEA Shopping List Helper",
   "short_name": "IKEA Wishlist",
   "version": "1.0.0",
-  "description": "Favorite items across IKEA's global sites (incl. Taiwan/Hong Kong), organize them by room, auto-total the cost, and export to PDF or email. No login required.",
+  "description": "Save IKEA products across 64+ countries, organize by room, auto-total costs, and export to PDF or email — no login required.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
