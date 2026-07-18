@@ -19,7 +19,7 @@ IKEA Shopping List Helper
 
 ### Summary (short description, max 132 characters)
 ```
-Favorite IKEA products across 45+ countries without logging in, organize by room, auto-total costs, and export to PDF or email.
+Favorite IKEA products across 64+ countries without logging in, organize by room, auto-total costs, and export to PDF or email.
 ```
 (127 characters)
 
@@ -43,10 +43,11 @@ KEY FEATURES
 • Duplicate-safe — the same product added from different pages is never added twice
 
 SUPPORTED SITES
-- ikea.com.tw / ikea.com.hk (Taiwan / Hong Kong)
-- IKEA's global platform at ikea.com, covering roughly 45 countries (UK, Germany, USA, France, Japan, Australia, Canada, and more)
-- ikea.co.id (Indonesia)
+Official IKEA websites across 64+ countries, including:
+- ikea.com.tw / ikea.com.hk / ikea.co.id (Taiwan / Hong Kong / Indonesia; same underlying system)
+- IKEA's shared global platform at ikea.com, serving most supported countries (UK, Germany, USA, France, Japan, Australia, Canada, and more)
 - ikea.cn (Mainland China)
+- ikea.pr, ikea.com.do, ikea.gr, ikea.is, ikea.bg, ikea.com.tr, and ikea.com.cy (independent-market sites)
 - planner.ikea.com.tw / planner.ikea.com.hk (IKEA Planner)
 
 PRIVACY
@@ -82,9 +83,9 @@ Lets users save IKEA products to a personal, room-organized shopping list while 
 Used to save the user's shopping list (item names, prices, images, article numbers, room assignments) and preferences (custom room categories, panel language, default email for the "email list" feature, enabled/disabled state) locally via chrome.storage.local. This data is never transmitted anywhere — it stays entirely on the user's own device.
 ```
 
-**Host permissions** (`https://www.ikea.com.tw/*`, `https://www.ikea.com.hk/*`, `https://planner.ikea.com.tw/*`, `https://planner.ikea.com.hk/*`, `https://www.ikea.com/*`, `https://www.ikea.co.id/*`, `https://www.ikea.cn/*`):
+**Host permissions** (the official IKEA storefront and Planner domains listed in `manifest.json`):
 ```
-This extension needs to read product data (name, price, image, article number) directly from IKEA's own web pages and to intercept clicks on IKEA's native favorite/heart button, so a shopping list can be built without redirecting the user to an IKEA login page. Each listed domain is an official IKEA storefront or tool the extension supports: www.ikea.com.tw and www.ikea.com.hk (Taiwan and Hong Kong), planner.ikea.com.tw and planner.ikea.com.hk (the IKEA Planner design tool), www.ikea.com (IKEA's shared global platform covering roughly 45 countries), www.ikea.co.id (Indonesia), and www.ikea.cn (mainland China). No other websites are accessed.
+This extension needs to read product data (name, price, image, article number) directly from IKEA's own web pages and to intercept clicks on IKEA's native favorite/heart button, so a shopping list can be built without redirecting the user to an IKEA login page. Every requested host is an official IKEA storefront or Planner tool. Together they cover IKEA websites in 64+ countries through www.ikea.com, the Taiwan, Hong Kong, Indonesia, mainland China, Puerto Rico, Dominican Republic, Greece, Iceland, Bulgaria, Turkey, and Cyprus storefronts, and the Taiwan/Hong Kong IKEA Planner. No non-IKEA websites are accessed.
 ```
 
 ### Are you using remote code?

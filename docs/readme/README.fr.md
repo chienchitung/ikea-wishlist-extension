@@ -8,9 +8,11 @@ Ajoutez des articles à vos favoris en parcourant les sites officiels d'IKEA dan
 
 ## Sites pris en charge
 
-- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Taïwan / Hong Kong (le plus testé)
-- **`www.ikea.com/{pays}/{langue}/`** — La plateforme mondiale partagée d'IKEA, couvrant environ 45 marchés (Royaume-Uni, Allemagne, États-Unis, France, Japon, Australie, Canada, etc.). Vérifié en direct au Royaume-Uni, en Allemagne et en Corée ; les autres marchés sont supposés compatibles mais non confirmés individuellement.
-- `www.ikea.co.id` — Indonésie (utilise le même système sous-jacent que Taïwan/Hong Kong)
+Fonctionne sur les sites officiels d'IKEA dans **plus de 64 pays**, via la plateforme mondiale partagée et des sites de marchés indépendants :
+
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) / [ikea.co.id](https://www.ikea.co.id/) — Taïwan / Hong Kong / Indonésie (même système sous-jacent)
+- **`www.ikea.com/{pays}/{langue}/`** — La plateforme mondiale partagée d'IKEA, qui dessert la plupart des pays pris en charge (Royaume-Uni, Allemagne, États-Unis, France, Japon, Australie, Canada, etc.). Vérifié en direct au Royaume-Uni, en Allemagne et en Corée ; les autres marchés sont supposés compatibles mais non confirmés individuellement.
+- `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — sites de marchés indépendants
 - `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (combinaisons de meubles personnalisées comme BILLY ou STORAGE ONE)
 - `www.ikea.cn` — Chine continentale. Une troisième plateforme entièrement distincte (son propre système de composants, son propre comportement de bouton favori) — le bouton favori de la page produit est pris en charge ; l'ajout aux favoris depuis les cartes des pages de liste/résultats de recherche n'a pas encore été vérifié (voir Limitations connues).
 
@@ -56,7 +58,7 @@ Sur les pages produit (pas les pages de catégorie/liste), un bouton flottant «
 
 ## Limitations connues
 
-- Seuls le Royaume-Uni, l'Allemagne et la Corée ont été vérifiés en direct sur la plateforme mondiale (`www.ikea.com/{pays}/{langue}/`) ; les ~40 autres marchés sont supposés compatibles mais non confirmés.
+- Seuls le Royaume-Uni, l'Allemagne et la Corée ont été vérifiés en direct sur la plateforme mondiale (`www.ikea.com/{pays}/{langue}/`) ; les autres marchés de cette plateforme sont supposés compatibles mais non confirmés.
 - Sur `www.ikea.cn`, seul le bouton favori de la page produit est pris en charge actuellement. Les cartes des pages de liste/résultats de recherche n'affichent pas d'icône favori lorsqu'on est déconnecté (une connexion ou un survol pourraient être nécessaires) — cela n'a pas été vérifié.
 - Les conceptions IKEA Planner n'exposent pas de liste fiable de prix ou de pièces — seuls le code et le nom de la conception sont capturés automatiquement ; vous saisissez le prix vous-même.
 - L'envoi par e-mail utilise un simple lien `mailto:` (ouvre votre propre application de messagerie) — il n'y a pas de service tiers ni de prise en charge des pièces jointes.

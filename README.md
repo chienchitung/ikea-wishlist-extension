@@ -7,6 +7,8 @@
 [![Languages](https://img.shields.io/badge/languages-11-FBD914)](#features)
 [![License: MIT](https://img.shields.io/badge/license-MIT-44A833)](LICENSE)
 
+[Project website](https://ikea-shopping-list-helper.vercel.app/) · [Website source](https://github.com/chienchitung/ikea-shopping-list-helper-website)
+
 Favorite items while browsing IKEA's official sites worldwide, organize them into room categories, and automatically total the cost — then export to PDF or send by email. **No IKEA account or login required.** Your list is stored locally in the browser (`chrome.storage.local`), scoped per market, and tied only to this Chrome profile.
 
 > This is an unofficial, independently built helper tool and is not affiliated with, endorsed by, or connected to Inter IKEA Systems B.V. in any way.
@@ -19,9 +21,10 @@ Favorite items while browsing IKEA's official sites worldwide, organize them int
 
 ## Supported sites
 
-- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Taiwan / Hong Kong (most thoroughly tested)
-- **`www.ikea.com/{country}/{language}/`** — IKEA's shared global platform, covering ~45 markets (UK, Germany, USA, France, Japan, Australia, Canada, and more). Live-verified on the UK, Germany, and Korea; other markets are assumed compatible but not individually confirmed.
-- `www.ikea.co.id` — Indonesia (shares the same underlying system as Taiwan/Hong Kong)
+Works across official IKEA websites in **64+ countries**, spanning IKEA's shared global platform and independent-market sites:
+
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) / [ikea.co.id](https://www.ikea.co.id/) — Taiwan / Hong Kong / Indonesia (same underlying system)
+- **`www.ikea.com/{country}/{language}/`** — IKEA's shared global platform, serving most supported countries (including the UK, Germany, USA, France, Japan, Australia, Canada, and more). Live-verified on the UK, Germany, and Korea; other markets are assumed compatible but not individually confirmed.
 - `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — independent-market sites. Product pages are supported through the floating add button; recognized native wishlist buttons and product cards are also intercepted.
 - `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (custom furniture combinations like BILLY or STORAGE ONE)
 - `www.ikea.cn` — Mainland China. A third, entirely separate platform (own component system, own favorite-button behavior) — the main product-page favorite button is supported; card-level favoriting on listing/search pages hasn't been verified yet (see Known limitations).
@@ -68,7 +71,7 @@ On product pages (not category/listing pages), a floating **"Add to shopping lis
 
 ## Known limitations
 
-- Only the UK, Germany, and Korea have been live-verified on the global platform (`www.ikea.com/{country}/{language}/`); the other ~40 markets are assumed compatible but unconfirmed.
+- Only the UK, Germany, and Korea have been live-verified on the global platform (`www.ikea.com/{country}/{language}/`); other markets on that platform are assumed compatible but unconfirmed.
 - Greece, Bulgaria, and Cyprus protect live HTML inspection with anti-bot checks. Their current product/list content and URL patterns were verified, and product-page floating add is supported; native wishlist interception on every list-card variant remains best-effort.
 - On `www.ikea.cn`, only the product-page favorite button is supported. Listing/search-result cards don't show a favorite icon while logged out (it may require being logged in or hovering) — this hasn't been verified.
 - IKEA Planner designs don't expose a reliable price or parts list — only the design code and name are captured automatically; you enter the price yourself.

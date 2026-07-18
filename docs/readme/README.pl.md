@@ -8,9 +8,11 @@ Dodawaj produkty do ulubionych podczas przeglądania oficjalnych stron IKEA na c
 
 ## Obsługiwane strony
 
-- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Tajwan / Hongkong (najdokładniej przetestowane)
-- **`www.ikea.com/{kraj}/{język}/`** — Wspólna globalna platforma IKEA, obejmująca ~45 rynków (Wielka Brytania, Niemcy, USA, Francja, Japonia, Australia, Kanada i inne). Zweryfikowana na żywo w Wielkiej Brytanii, Niemczech i Korei; pozostałe rynki uznaje się za zgodne, ale nie zostały potwierdzone indywidualnie.
-- `www.ikea.co.id` — Indonezja (korzysta z tego samego systemu co Tajwan/Hongkong)
+Działa na oficjalnych stronach IKEA w **ponad 64 krajach**, za pośrednictwem wspólnej platformy globalnej i niezależnych stron rynkowych:
+
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) / [ikea.co.id](https://www.ikea.co.id/) — Tajwan / Hongkong / Indonezja (ten sam system bazowy)
+- **`www.ikea.com/{kraj}/{język}/`** — Wspólna globalna platforma IKEA, obsługująca większość wspieranych krajów (Wielka Brytania, Niemcy, USA, Francja, Japonia, Australia, Kanada i inne). Zweryfikowana na żywo w Wielkiej Brytanii, Niemczech i Korei; pozostałe rynki uznaje się za zgodne, ale nie zostały potwierdzone indywidualnie.
+- `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — niezależne strony rynkowe
 - `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (niestandardowe zestawienia mebli, np. BILLY lub STORAGE ONE)
 - `www.ikea.cn` — Chiny kontynentalne. Trzecia, całkowicie odrębna platforma (własny system komponentów, własne zachowanie przycisku ulubionych) — przycisk ulubionych na stronie produktu jest obsługiwany; dodawanie do ulubionych z poziomu kart na stronach listy/wyników wyszukiwania nie zostało jeszcze zweryfikowane (zob. Znane ograniczenia).
 
@@ -56,7 +58,7 @@ Na stronach produktów (nie na stronach kategorii/list) pojawia się również p
 
 ## Znane ograniczenia
 
-- Tylko Wielka Brytania, Niemcy i Korea zostały zweryfikowane na żywo na globalnej platformie (`www.ikea.com/{kraj}/{język}/`); pozostałe ~40 rynków uznaje się za zgodne, ale niepotwierdzone.
+- Tylko Wielka Brytania, Niemcy i Korea zostały zweryfikowane na żywo na globalnej platformie (`www.ikea.com/{kraj}/{język}/`); pozostałe rynki na tej platformie uznaje się za zgodne, ale niepotwierdzone.
 - Na `www.ikea.cn` obsługiwany jest obecnie tylko przycisk ulubionych na stronie produktu. Karty na stronach listy/wyników wyszukiwania nie pokazują ikony ulubionych po wylogowaniu (może być wymagane zalogowanie się lub najechanie kursorem) — nie zostało to zweryfikowane.
 - Projekty IKEA Planner nie udostępniają wiarygodnej listy cen ani części — automatycznie pobierany jest tylko kod i nazwa projektu; cenę należy wprowadzić samodzielnie.
 - Wysyłanie e-maili korzysta z prostego linku `mailto:` (otwiera własną aplikację pocztową) — nie ma obsługi usług zewnętrznych ani załączników.
