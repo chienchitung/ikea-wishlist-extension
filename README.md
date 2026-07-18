@@ -1,161 +1,87 @@
-# IKEA 採購清單小幫手
+# IKEA Shopping List Helper (Chrome Extension)
 
-一款支援 IKEA 台灣與香港官網的 Chrome 擴充功能。瀏覽商品時，不需要登入 IKEA 帳號，就能使用官網原生愛心按鈕收藏商品、依空間整理採購清單、自動計算預算，並將清單匯出成 PDF 或透過 Email 分享。
+**[English]** | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
-> 本工具由第三方獨立開發，非 IKEA 官方服務。
+Favorite items while browsing IKEA's official sites worldwide, organize them into room categories, and automatically total the cost — then export to PDF or send by email. **No IKEA account or login required.** Your list is stored locally in the browser (`chrome.storage.local`), scoped per market, and tied only to this Chrome profile.
 
-## 操作示範
+> This is an unofficial, independently built helper tool and is not affiliated with, endorsed by, or connected to Inter IKEA Systems B.V. in any way.
 
-[![IKEA 採購清單小幫手操作示範](docs/assets/ikea-wishlist-demo.gif)](docs/assets/ikea-wishlist-demo.mp4)
+## Supported sites
 
-點選上方影片可開啟高畫質 MP4。
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Taiwan / Hong Kong (most thoroughly tested)
+- **`www.ikea.com/{country}/{language}/`** — IKEA's shared global platform, covering ~45 markets (UK, Germany, USA, France, Japan, Australia, Canada, and more). Live-verified on the UK, Germany, and Korea; other markets are assumed compatible but not individually confirmed.
+- `www.ikea.co.id` — Indonesia (shares the same underlying system as Taiwan/Hong Kong)
+- `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — independent-market sites. Product pages are supported through the floating add button; recognized native wishlist buttons and product cards are also intercepted.
+- `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (custom furniture combinations like BILLY or STORAGE ONE)
+- `www.ikea.cn` — Mainland China. A third, entirely separate platform (own component system, own favorite-button behavior) — the main product-page favorite button is supported; card-level favoriting on listing/search pages hasn't been verified yet (see Known limitations).
 
-操作流程：點選商品愛心 → 選擇空間 → 開啟採購清單 → 查看分類與總金額 → 匯出 PDF。
+Spain's island sites (`baleares.ikea.es` / `canarias.ikea.es`) still need separate verification and are not included yet.
 
-## 主要功能
+## How to favorite an item
 
-- **免登入收藏**：攔截 IKEA 官網原生愛心按鈕，將商品直接儲存在瀏覽器本機。
-- **依空間分類**：內建客廳、臥室、書房、浴室、陽台、廚房、餐廳與玄關，也可以新增自訂空間。
-- **預算自動加總**：即時計算各空間小計與整份清單總金額。
-- **數量與單價調整**：可修改商品數量，也能直接編輯單價。
-- **商品管理**：支援移動空間、單筆刪除、篩選後全選與批次刪除。
-- **匯出 PDF**：產生包含空間分類、商品明細、小計與總金額的採購清單。
-- **Email 分享**：開啟預設郵件軟體，帶入清單主旨與文字內容。
-- **備份與還原**：PDF 內包含清單備份文字，可在設定中貼上並選擇要還原的商品。
-- **台灣／香港分開儲存**：兩個市場的清單與幣別互不混用，分別顯示 NT$ 與 HK$。
-- **IKEA Planner 支援**：可將 Planner 設計組合加入清單，手動確認名稱、設計編號、金額與空間。
+**Just use the site's own heart icon** — top-right corner of product cards, or next to the "Add to cart" button on a product page. No new button is added to the page itself.
 
-## 安裝方式
+Behind the scenes: on Taiwan/Hong Kong, clicking the native heart icon without being logged in normally redirects you to a login page. This extension **intercepts** that click (before the site's own handler runs) and opens its own "which room?" picker instead — no login needed, ever.
 
-目前以「載入未封裝擴充功能」的方式安裝：
+On product pages (not category/listing pages), a floating **"Add to shopping list"** button also appears in the bottom-right corner as a second, more visible entry point tied specifically to this extension's list.
 
-1. 下載或 clone 此專案。
-2. 在 Chrome 網址列輸入 `chrome://extensions`。
-3. 開啟右上角的「開發人員模式」。
-4. 點選「載入未封裝項目」。
-5. 選擇此專案的 `ikea-wishlist-extension` 資料夾。
-6. 前往 [IKEA 台灣](https://www.ikea.com.tw/zh) 或 [IKEA 香港](https://www.ikea.com.hk/zh) 官網開始使用。
+- Product list / category / search results: click the heart on a card
+- Single product page: click the heart next to "Add to cart", or the floating button
+- Already-favorited item: click the heart again to move it to a different room or remove it
 
-更新程式碼後，請回到 `chrome://extensions` 按下重新載入，再重新整理 IKEA 網頁。
+## Installation (load unpacked)
 
-## 使用方式
+1. Go to `chrome://extensions`
+2. Turn on "Developer mode" (top right)
+3. Click "Load unpacked" and select this `ikea-wishlist-extension` folder
+4. Visit any supported IKEA site — a vertical "Shopping List" tab appears on the right edge of the page
 
-### 收藏商品
+**After editing the code, reload the extension from `chrome://extensions` and refresh the page.**
 
-在商品列表、搜尋結果、推薦商品或單一商品頁，點選 IKEA 官網原本的愛心按鈕。擴充功能會顯示空間選單，選擇後商品便會加入採購清單。
+## Features
 
-如果商品已在清單中，再次點選愛心可以移動到其他空間或移除收藏。
+| Feature | Notes |
+|---|---|
+| No login required | Native favorite-button clicks are intercepted before the site's own login redirect can fire |
+| Room-based organization | 12 built-in rooms, taken directly from IKEA's own "shop by room" categories (Bedroom / Living room / Kitchen / Outdoor / Dining / Office / Bathroom / Children's room / Gaming / Laundry / Hallway / Garage), fully customizable in settings |
+| Automatic totals | Per-room subtotal and grand total, updated live, decimal-accurate to whatever the official site displays (no forced rounding) |
+| Bulk select & delete | Checkbox per item, "select all" (scoped to the currently filtered room), delete selected in one action |
+| Export to PDF | Opens a print-ready page you can save as PDF, including an embedded text backup |
+| Email the list | Opens your default mail app with the list pre-filled |
+| Per-market lists | Items added on one IKEA market's site never mix with another market's list |
+| Multi-language panel | Settings → panel language: pick from 11 languages (Traditional Chinese / Simplified Chinese / English / Japanese / Korean / German / French / Dutch / Spanish / Italian / Polish), pre-selected to match the site you're on — applies to the panel UI and PDF/email export text |
+| Pause the extension | One toggle in settings restores the site's original heart-icon behavior |
+| Restore from backup | Every exported PDF includes a plain-text backup block you can paste back in if your list is accidentally cleared |
+| IKEA Planner support | A floating "Add to shopping list" button appears on Planner design pages, opening a manual-entry form (Planner doesn't expose reliable price/product data) |
+| Duplicate-safe | Items are matched by article number when available, so the same product added from different pages won't be added twice |
 
-### 管理採購清單
+## Known limitations
 
-點選頁面右側的「採購清單」標籤開啟面板，可以：
+- Only the UK, Germany, and Korea have been live-verified on the global platform (`www.ikea.com/{country}/{language}/`); the other ~40 markets are assumed compatible but unconfirmed.
+- Greece, Bulgaria, and Cyprus protect live HTML inspection with anti-bot checks. Their current product/list content and URL patterns were verified, and product-page floating add is supported; native wishlist interception on every list-card variant remains best-effort.
+- On `www.ikea.cn`, only the product-page favorite button is supported. Listing/search-result cards don't show a favorite icon while logged out (it may require being logged in or hovering) — this hasn't been verified.
+- IKEA Planner designs don't expose a reliable price or parts list — only the design code and name are captured automatically; you enter the price yourself.
+- Email sending uses a plain `mailto:` link (opens your own mail app) — there's no third-party service or attachment support.
+- "Restore from backup" only recognizes this extension's own exported PDF backup text.
 
-- 依空間篩選商品。
-- 增減商品數量。
-- 點選金額修改單價。
-- 將商品移動到其他空間。
-- 勾選多項商品後批次刪除。
-- 點選商品名稱回到 IKEA 商品頁。
+For detailed engineering notes, selector reasoning, and per-market findings (Traditional Chinese only), see [DEVELOPMENT.md](DEVELOPMENT.md).
 
-### 匯出 PDF
+## License
 
-在清單面板底部點選「匯出 PDF」，Chrome 會開啟列印視窗。將目的地選為「另存為 PDF」即可儲存。
+[MIT](LICENSE) — free to use, modify, and distribute. Note that the license covers this project's own source code only; it does not grant any rights to IKEA's name, logo, or trademarks (see [PRIVACY.md](PRIVACY.md) for the affiliation disclaimer).
 
-PDF 末端會附上備份文字。如果清單日後遺失，可以複製該段文字，前往「設定 → 從備份還原」重新匯入。
+## Project structure
 
-### Email 分享
-
-在清單面板底部點選「Email 寄送清單內容」，擴充功能會使用 `mailto:` 開啟電腦的預設郵件軟體，並自動帶入主旨與清單文字。
-
-此功能不會自動附加 PDF；如需附件，請先匯出 PDF 後自行加入郵件。
-
-### IKEA Planner 設計組合
-
-在 `planner.ikea.com.tw` 或 `planner.ikea.com.hk` 的設計頁面，右下角會顯示「加入採購清單」按鈕。
-
-由於 Planner 不一定提供可穩定讀取的完整價格資料，加入前會開啟確認表單，讓使用者自行檢查或修改：
-
-- 設計名稱
-- 設計編號
-- 金額
-- 所屬空間
-
-## 資料與隱私
-
-- 商品清單與設定儲存在 `chrome.storage.local`。
-- 資料只存在目前使用的 Chrome profile，不會上傳到專案作者的伺服器。
-- 不需要 IKEA 帳號、API 金鑰或第三方服務帳號。
-- Email 功能只會開啟本機預設郵件軟體，不會由擴充功能代為寄信。
-
-## 支援網站
-
-- `https://www.ikea.com.tw/*`
-- `https://www.ikea.com.hk/*`
-- `https://planner.ikea.com.tw/*`
-- `https://planner.ikea.com.hk/*`
-
-## 已知限制
-
-- IKEA 官網改版後，商品愛心或資料擷取方式可能需要同步調整。
-- IKEA 香港部分頁面的收藏元件可能與台灣版不同，需要依實際頁面持續驗證。
-- Planner 的價格與完整零件資訊無法保證自動取得，必要時需手動輸入。
-- Email 分享使用 `mailto:`，是否能正常開啟取決於電腦是否已設定預設郵件軟體。
-- 備份還原只支援本擴充功能產生的備份格式。
-
-## 專案結構
-
-```text
+```
 ikea-wishlist-extension/
 ├── manifest.json
+├── icons/
 ├── background/
-│   └── service-worker.js
-├── content/
-│   ├── content-script.js
-│   ├── panel.js
-│   ├── site-adapter.js
-│   └── storage.js
-├── docs/
-│   └── assets/
-└── icons/
+│   └── service-worker.js   Toolbar icon click -> toggle panel
+└── content/
+    ├── site-adapter.js     Per-site selectors and data extraction
+    ├── i18n.js              zh-TW / zh-CN / en / ja / ko / de / fr / nl / es / it / pl translation dictionaries
+    ├── storage.js          chrome.storage.local data layer
+    ├── panel.js             Side panel UI (Shadow DOM)
+    └── content-script.js    Mounts the panel, intercepts favorite clicks
 ```
-
-- `manifest.json`：Chrome Extension Manifest V3 設定。
-- `background/service-worker.js`：處理工具列圖示與面板切換。
-- `content/content-script.js`：掛載介面並攔截收藏操作。
-- `content/panel.js`：採購清單、設定、匯出與還原介面。
-- `content/site-adapter.js`：讀取 IKEA 商品與 Planner 資料。
-- `content/storage.js`：本機資料儲存與清單操作。
-
-## 開發與驗證
-
-此專案不需要建置工具或套件安裝。修改 JavaScript 後，可先執行語法檢查：
-
-```bash
-node --check background/service-worker.js
-node --check content/content-script.js
-node --check content/panel.js
-node --check content/site-adapter.js
-node --check content/storage.js
-```
-
-接著在 `chrome://extensions` 重新載入擴充功能，並於 IKEA 台灣、香港及 Planner 頁面實際測試。
-
-### 重新錄製操作示範
-
-錄影腳本會啟動獨立 Chromium、自動操作商品收藏與 PDF 匯出流程，再使用 FFmpeg 產生 README 使用的 MP4、GIF 與預覽圖。
-
-先安裝錄影工具：
-
-```bash
-python -m pip install playwright
-playwright install chromium
-brew install ffmpeg
-```
-
-執行：
-
-```bash
-python scripts/record-demo.py
-```
-
-腳本會建立暫存的擴充功能副本處理 PDF 錄影，不會修改正式原始碼；完成後會直接更新 `docs/assets/` 內的三個示範素材。

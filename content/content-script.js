@@ -60,6 +60,46 @@
   function handleFavoriteClick(btn) {
     const panel = window.__ikeaPanel;
 
+    // PR／DO／GR／IS／BG／TR／CY 使用各自網域與數種不同前端；共同由 site-adapter 的
+    // 語意化商品卡片／PDP 備援處理，避免誤套 TW/HK 或 www.ikea.com 的專用資料屬性。
+    if (adapter.isIndependentMarketPage()) {
+      const independentProduct = adapter.extractIndependentFavorite(btn);
+      if (!independentProduct) {
+        console.warn("[IKEA 採購清單] 自有網域市場：無法從這個收藏按鈕辨識商品資料", btn);
+        panel.notifyExtractionFailed();
+        return;
+      }
+      panel.openFavoritePopover(btn, independentProduct);
+      return;
+    }
+
+    // 全球平台（www.ikea.com/{國家}/{語言}，約 45 個市場）是完全不同的系統，跟下面
+    // TW/HK 那套 dairyfarm webroot 的選擇器/擷取邏輯不會互相匹配，獨立分流處理，
+    // 詳見 site-adapter.js 全球平台章節的說明。
+    if (adapter.isGlobalPlatformPage()) {
+      const globalProduct = adapter.extractGlobalFavorite(btn);
+      if (!globalProduct) {
+        console.warn("[IKEA 採購清單] 全球平台：無法從這個收藏按鈕辨識商品資料", btn);
+        panel.notifyExtractionFailed();
+        return;
+      }
+      panel.openFavoritePopover(btn, globalProduct);
+      return;
+    }
+
+    // IKEA 中國（ikea.cn）是第三套完全獨立的系統，跟 TW/HK、全球平台都不一樣，獨立分流，
+    // 詳見 site-adapter.js IKEA 中國章節的說明。
+    if (adapter.isCNPlatformPage()) {
+      const cnProduct = adapter.extractCNFavorite();
+      if (!cnProduct) {
+        console.warn("[IKEA 採購清單] IKEA 中國：無法從這個收藏按鈕辨識商品資料", btn);
+        panel.notifyExtractionFailed();
+        return;
+      }
+      panel.openFavoritePopover(btn, cnProduct);
+      return;
+    }
+
     // 先判斷這顆愛心是不是「落在已知的清單卡片容器裡」（.itemBlock / .product-carousel__item
     // 這類明確、只用在重複列表項目上的 class，不會用在頁面自己的獨有內容上）。
     //
@@ -142,6 +182,91 @@
     window.__ikeaStorage.onChange(syncPlannerButton);
   }
 
+  /**
+   * 一般商品頁（TW/HK、全球平台）現在也顯示跟 Planner 同一顆右下角「加入採購清單」
+   * 浮動按鈕——使用者測試時發現這裡跟官網原生愛心按鈕的攔截並存，作為更顯眼、一看
+   * 就知道是連到「我們自己清單」的第二個入口（原生愛心攔截後開的彈窗沒有變化，不容易
+   * 察覺這其實是擴充功能在處理，不是官網本身的收藏功能）。跟 Planner 共用同一顆
+   * panel.showPlannerQuickAdd()／hidePlannerQuickAdd()／同一個表單彈窗，差別只在
+   * panel.js 的 openPlannerAddModal() 依 adapter.isPlannerPage() 動態切換文案跟
+   * 貨號欄位標籤——一般商品頁的資料已經跟原生愛心按鈕共用同一套可靠擷取邏輯，
+   * 不是用猜的，但還是先開表單讓使用者看一眼再確認送出，比默默直接加入更保險。
+   *
+   * 這裡的商品資料直接沿用整頁 JSON-LD/OG/DOM 三層擷取（TW/HK 用 extractProduct()、
+   * 全球平台用 extractGlobalProduct()）。
+   *
+   * 實測發現 TW/HK 可以但全球平台不會顯示按鈕：TW/HK 的頁面是傳統伺服器端渲染，
+   * JSON-LD 幾乎在 document_start 就緒；全球平台是比較重的 client-side React/Skapa
+   * 應用，商品資料（含 JSON-LD script 標籤）可能是頁面初始化完、甚至額外一次資料抓取
+   * 完成後才插入 DOM 的，時間點不固定，原本只有掛載時 + 三次固定延遲重試（0.6/1.6/3.2
+   * 秒），重試視窗內資料還沒出現的話就再也不會檢查第二次。改成跟 setupPlannerPage()
+   * 同一套「每 3 秒重新檢查一次、只要分頁還開著就會一直跑」的常駐輪詢，不管資料多晚
+   * 才渲染出來都能在幾秒內同步到；額外好處是這個平台如果用前端路由在同一頁切換不同
+   * 商品（不觸發整頁重載），按鈕內容也會自動更新成目前正在看的商品，不會卡在第一個。
+   */
+  function setupProductQuickAdd() {
+    const panel = window.__ikeaPanel;
+    // 只在「原因改變」時印出來，不然 3 秒一次的輪詢會一直洗版；下次再遇到「某個市場
+    // 按鈕不出現」的回報，直接看這行 log 就知道是資料真的抓不到、還是擴充功能被關閉。
+    // 必須宣告在 syncProductQuickAdd() 外面（跟 setupPlannerPage() 的 lastLoggedReason
+    // 一樣）——如果宣告在裡面，輪詢每次呼叫都會重新初始化成空字串，「只在改變時印」
+    // 這個判斷就永遠失效，每 3 秒都會重印一次一模一樣的訊息。
+    let lastLoggedReason = "";
+    function logReason(reason) {
+      if (reason === lastLoggedReason) return;
+      lastLoggedReason = reason;
+      console.log("[IKEA 採購清單][懸浮按鈕]", reason);
+    }
+
+    // 整個函式本體包一層 try/catch：mountPanel() 之前就出過一次「診斷用的程式碼本身
+    // 拋例外，導致呼叫它的那一段後面的程式完全沒機會執行」的意外（見 buildRoot() 附近
+    // 的教訓）。這裡風險更高——如果第一次同步呼叫的 syncProductQuickAdd()（下面第一行）
+    // 本身拋例外，會直接中斷到 setInterval()／storage.onChange() 那幾行都還沒註冊到，
+    // 整個輪詢機制就永遠不會啟動，按鈕會在那次頁面載入中永遠不出現，且不會有任何錯誤
+    // 訊息提示發生了什麼事。不管 extractGlobalProduct()／extractProduct() 內部理論上
+    // 有多少層防呆，都不該讓任何未來可能出現的例外有能力弄壞下面的輪詢註冊。
+    function syncProductQuickAdd() {
+      try {
+        if (!extensionEnabled) {
+          logReason("擴充功能目前是暫停狀態（設定裡的開關關閉），按鈕不會顯示。");
+          panel.hidePlannerQuickAdd();
+          return;
+        }
+        const isGlobal = adapter.isGlobalPlatformPage();
+        const isCN = adapter.isCNPlatformPage();
+        let product = null;
+        if (isGlobal) {
+          product = adapter.extractGlobalProduct();
+        } else if (isCN) {
+          product = adapter.extractCNProduct();
+        } else if (adapter.isProductPage()) {
+          product = adapter.extractProduct();
+        }
+        if (product) {
+          logReason(`抓到商品資料，顯示按鈕。名稱：${product.name}，貨號：${product.articleNo || "(無)"}`);
+          panel.showPlannerQuickAdd(product);
+        } else {
+          logReason(
+            isGlobal
+              ? "全球平台頁面目前還讀不到 JSON-LD 商品資料（extractGlobalProduct() 回傳 null），按鈕先隱藏，等下一次輪詢重試。"
+              : isCN
+                ? "IKEA 中國頁面目前還讀不到商品資料（extractCNProduct() 回傳 null，可能不是商品頁或還沒載入完成），按鈕先隱藏，等下一次輪詢重試。"
+                : "目前不是判斷得出來的商品頁（isProductPage() 為 false），按鈕先隱藏。"
+          );
+          panel.hidePlannerQuickAdd();
+        }
+      } catch (e) {
+        console.warn("[IKEA 採購清單][懸浮按鈕] syncProductQuickAdd() 發生例外，這次先跳過，等下一次輪詢重試：", e);
+      }
+    }
+
+    syncProductQuickAdd();
+    document.addEventListener("DOMContentLoaded", syncProductQuickAdd, { once: true });
+    [600, 1600, 3200].forEach((ms) => setTimeout(syncProductQuickAdd, ms));
+    setInterval(syncProductQuickAdd, 3000);
+    window.__ikeaStorage.onChange(syncProductQuickAdd);
+  }
+
   function mountWhenReady() {
     const panel = window.__ikeaPanel;
     function afterMount() {
@@ -153,7 +278,11 @@
       } catch (e) {
         console.warn("[IKEA 採購清單] panel.mount() 發生例外，面板可能沒有完整初始化：", e);
       }
-      if (onPlannerPage) setupPlannerPage();
+      if (onPlannerPage) {
+        setupPlannerPage();
+      } else {
+        setupProductQuickAdd();
+      }
     }
     if (document.documentElement) {
       afterMount();

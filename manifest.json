@@ -1,9 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "IKEA 採購清單小幫手",
-  "short_name": "IKEA清單",
-  "version": "0.2.0",
-  "description": "在 IKEA 台灣／香港官網收藏喜愛商品、依空間整理採購清單、自動計算金額，並可匯出 PDF 或 Email 寄送清單，不需登入即可使用。",
+  "name": "IKEA Shopping List Helper",
+  "short_name": "IKEA Wishlist",
+  "version": "1.0.0",
+  "description": "Favorite items across IKEA's global sites (incl. Taiwan/Hong Kong), organize them by room, auto-total the cost, and export to PDF or email. No login required.",
   "icons": {
     "16": "icons/icon16.png",
     "32": "icons/icon32.png",
@@ -17,7 +17,7 @@
       "48": "icons/icon48.png",
       "128": "icons/icon128.png"
     },
-    "default_title": "開啟 IKEA 採購清單"
+    "default_title": "Open IKEA Shopping List"
   },
   "background": {
     "service_worker": "background/service-worker.js"
@@ -27,7 +27,17 @@
     "https://www.ikea.com.tw/*",
     "https://www.ikea.com.hk/*",
     "https://planner.ikea.com.tw/*",
-    "https://planner.ikea.com.hk/*"
+    "https://planner.ikea.com.hk/*",
+    "https://www.ikea.com/*",
+    "https://www.ikea.co.id/*",
+    "https://www.ikea.cn/*",
+    "https://*.ikea.pr/*",
+    "https://*.ikea.com.do/*",
+    "https://*.ikea.gr/*",
+    "https://*.ikea.is/*",
+    "https://*.ikea.bg/*",
+    "https://*.ikea.com.tr/*",
+    "https://*.ikea.com.cy/*"
   ],
   "content_scripts": [
     {
@@ -35,10 +45,21 @@
         "https://www.ikea.com.tw/*",
         "https://www.ikea.com.hk/*",
         "https://planner.ikea.com.tw/*",
-        "https://planner.ikea.com.hk/*"
+        "https://planner.ikea.com.hk/*",
+        "https://www.ikea.com/*",
+        "https://www.ikea.co.id/*",
+        "https://www.ikea.cn/*",
+        "https://*.ikea.pr/*",
+        "https://*.ikea.com.do/*",
+        "https://*.ikea.gr/*",
+        "https://*.ikea.is/*",
+        "https://*.ikea.bg/*",
+        "https://*.ikea.com.tr/*",
+        "https://*.ikea.com.cy/*"
       ],
       "js": [
         "content/site-adapter.js",
+        "content/i18n.js",
         "content/storage.js",
         "content/panel.js",
         "content/content-script.js"

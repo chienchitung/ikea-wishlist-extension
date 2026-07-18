@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""錄製 IKEA 採購清單小幫手的 README 操作示範。
+"""Record the IKEA Shopping List Helper demo on IKEA Sweden in English.
 
-輸出：
-  docs/assets/ikea-wishlist-demo.mp4
-  docs/assets/ikea-wishlist-demo.gif
-  docs/assets/ikea-wishlist-demo-poster.png
+Outputs:
+  docs/assets/ikea-shopping-list-helper.mp4
+  docs/assets/ikea-shopping-list-helper.gif
+  docs/assets/ikea-shopping-list-helper-poster.png
 
-腳本會建立一份暫存擴充功能副本，並只在該副本中將 window.print()
-換成可錄製的提示訊息。正式擴充功能原始碼不會被修改。
+The recorder follows the RoomList demo workflow: it loads a temporary copy of
+the unpacked extension, records the product page and printable list in separate
+tabs, then joins them with ffmpeg. Production extension files are not modified
+during capture.
 """
 
 from __future__ import annotations
@@ -24,22 +26,19 @@ from playwright.sync_api import Locator, Page, sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 ASSETS_DIR = ROOT / "docs" / "assets"
-PRODUCT_URL = (
-    "https://www.ikea.com.tw/zh/products/media-furniture/"
-    "tv-benches/brimnes-art-90337700"
-)
+SITE_URL = "https://www.ikea.com/se/en/"
+PRODUCT_URL = "https://www.ikea.com/se/en/p/billy-bookcase-white-00263850/"
 VIEWPORT = {"width": 1440, "height": 900}
 TRANSITION_SECONDS = 0.4
 
 
 def run(command: list[str]) -> None:
-    """執行外部指令，失敗時直接顯示原始錯誤。"""
     subprocess.run(command, check=True, cwd=ROOT)
 
 
 def require_command(name: str) -> None:
     if shutil.which(name) is None:
-        raise RuntimeError(f"找不到 {name}，請先安裝後再執行。")
+        raise RuntimeError(f"Missing {name}. Install it before recording the demo.")
 
 
 def media_duration(path: Path) -> float:
@@ -62,7 +61,7 @@ def media_duration(path: Path) -> float:
 
 
 def make_recording_extension(destination: Path) -> Path:
-    """複製正式擴充功能，並讓 PDF 預覽不叫出系統列印視窗。"""
+    """Copy the extension and replace print() only in the temporary copy."""
     extension_dir = destination / "extension"
     shutil.copytree(
         ROOT,
@@ -72,20 +71,24 @@ def make_recording_extension(destination: Path) -> Path:
 
     panel_path = extension_dir / "content" / "panel.js"
     panel_source = panel_path.read_text(encoding="utf-8")
-    print_call = "      w.print();"
+    print_call = "        w.print();"
     if panel_source.count(print_call) != 1:
-        raise RuntimeError("找不到唯一的 w.print()，請更新錄影腳本的 PDF 攔截邏輯。")
+        raise RuntimeError(
+            "Could not find the single w.print() call; update the recording hook."
+        )
 
-    recording_note = """      const note = w.document.createElement(\"div\");
-      note.textContent = \"在 Chrome 列印視窗選擇「另存為 PDF」即可完成匯出\";
-      Object.assign(note.style, {
-        position: \"fixed\", left: \"50%\", bottom: \"30px\", transform: \"translateX(-50%)\",
-        zIndex: \"2147483647\", padding: \"13px 22px\", borderRadius: \"999px\",
-        background: \"rgba(17,17,17,.9)\", color: \"#fff\", font: \"600 17px/1.35 system-ui\",
-        boxShadow: \"0 8px 28px rgba(0,0,0,.28)\"
-      });
-      w.document.body.appendChild(note);"""
-    panel_path.write_text(panel_source.replace(print_call, recording_note), encoding="utf-8")
+    recording_note = """        const note = w.document.createElement(\"div\");
+        note.textContent = \"Choose Save as PDF in Chrome to finish exporting\";
+        Object.assign(note.style, {
+          position: \"fixed\", left: \"50%\", bottom: \"30px\", transform: \"translateX(-50%)\",
+          zIndex: \"2147483647\", padding: \"13px 22px\", borderRadius: \"999px\",
+          background: \"rgba(17,17,17,.9)\", color: \"#fff\", font: \"600 17px/1.35 system-ui\",
+          boxShadow: \"0 8px 28px rgba(0,0,0,.28)\"
+        });
+        w.document.body.appendChild(note);"""
+    panel_path.write_text(
+        panel_source.replace(print_call, recording_note), encoding="utf-8"
+    )
     return extension_dir
 
 
@@ -132,8 +135,52 @@ def smooth_click(page: Page, locator: Locator) -> None:
     locator.click(force=True)
 
 
+def dismiss_site_overlays(page: Page) -> None:
+    """Dismiss common IKEA cookie, market and campaign overlays if present."""
+    selectors = (
+        "#onetrust-accept-btn-handler",
+        "button[aria-label='Close']",
+        "button[aria-label='Close modal']",
+        "button[data-testid='close-button']",
+    )
+    for selector in selectors:
+        try:
+            page.locator(selector).first.click(timeout=900)
+        except Exception:
+            pass
+
+    for label in (
+        "Accept all cookies",
+        "Accept all",
+        "Continue to IKEA Sweden",
+        "No thanks",
+        "Not now",
+        "Close",
+    ):
+        try:
+            page.get_by_text(label, exact=True).first.click(timeout=700)
+        except Exception:
+            pass
+
+
+def set_extension_language_to_english(page: Page) -> None:
+    """Explicitly save English in extension settings before the final take."""
+    host = "#__ikea_wishlist_host__"
+    smooth_click(page, page.locator(f"{host} #tab"))
+    pause(page, 450)
+    smooth_click(page, page.locator(f"{host} #btnSettings"))
+    locale_select = page.locator(f"{host} #settingsLocale")
+    locale_select.wait_for(state="visible", timeout=10_000)
+    locale_select.select_option("en")
+    pause(page, 350)
+    smooth_click(page, page.locator(f"{host} #btnSaveSettings"))
+    pause(page, 900)
+    smooth_click(page, page.locator(f"{host} #btnClose"))
+    pause(page, 700)
+
+
 def record(extension_dir: Path, work_dir: Path) -> tuple[Path, Path, float]:
-    """錄製主頁與 PDF 預覽，回傳兩段影片及主片裁切起點。"""
+    """Record adding a Swedish product, opening the list, and PDF export."""
     profile_dir = work_dir / "chrome-profile"
     video_dir = work_dir / "video"
     video_dir.mkdir()
@@ -153,57 +200,58 @@ def record(extension_dir: Path, work_dir: Path) -> tuple[Path, Path, float]:
         )
         recording_started = time.monotonic()
         page = context.pages[0] if context.pages else context.new_page()
+
+        # Visit the requested site root first, then use a stable product URL on
+        # the same IKEA Sweden English site for the actual demo.
+        page.goto(SITE_URL, wait_until="domcontentloaded", timeout=90_000)
+        pause(page, 2_000)
+        dismiss_site_overlays(page)
         page.goto(PRODUCT_URL, wait_until="domcontentloaded", timeout=90_000)
         page.wait_for_selector("#__ikea_wishlist_host__", state="attached", timeout=30_000)
         pause(page, 6_500)
+        dismiss_site_overlays(page)
 
-        # IKEA 活動彈窗目前沒有穩定 selector，關閉鈕位於此固定內容卡片右上角。
-        page.mouse.click(1108, 251)
-        for label in ("我明白", "接受所有", "同意"):
-            try:
-                page.get_by_text(label, exact=True).click(timeout=1_000)
-                break
-            except Exception:
-                pass
-        pause(page, 700)
+        page.locator("#__ikea_wishlist_host__ #tab").wait_for(
+            state="visible", timeout=30_000
+        )
+        set_extension_language_to_english(page)
 
-        # 後製從這個時間點稍早開始，移除網站載入與大型活動彈窗。
+        quick_add = page.locator("#__ikea_wishlist_host__ #plannerQuickAdd")
+        quick_add.wait_for(state="visible", timeout=30_000)
         trim_start = max(0.0, time.monotonic() - recording_started - 0.35)
 
-        caption(page, "用 IKEA 原生愛心，快速建立採購清單")
-        pause(page, 1_300)
+        caption(page, "Save IKEA products without signing in")
+        pause(page, 1_250)
 
-        caption(page, "1. 點選商品旁的愛心")
-        smooth_click(page, page.locator("button.addFavorites").first)
-        pause(page, 900)
+        caption(page, "1. Add this product to your shopping list")
+        smooth_click(page, quick_add)
+        modal = page.locator("#__ikea_wishlist_host__ #plannerAddScrim")
+        modal.wait_for(state="visible", timeout=10_000)
+        pause(page, 850)
 
-        caption(page, "2. 選擇商品所屬空間")
-        smooth_click(
-            page,
-            page.locator("#__ikea_wishlist_host__ .pop button", has_text="客廳"),
+        caption(page, "2. Review the details and choose a room")
+        page.locator("#__ikea_wishlist_host__ #plannerAddRoom").select_option(
+            label="Living room"
         )
-        pause(page, 1_100)
+        pause(page, 900)
+        smooth_click(
+            page, page.locator("#__ikea_wishlist_host__ #btnConfirmPlannerAdd")
+        )
+        pause(page, 1_350)
 
-        caption(page, "3. 開啟右側採購清單")
+        caption(page, "3. Open your organized shopping list")
         smooth_click(page, page.locator("#__ikea_wishlist_host__ #tab"))
-        pause(page, 1_500)
+        pause(page, 2_000)
 
-        caption(page, "商品已分類，金額也會自動加總")
-        pause(page, 1_700)
+        caption(page, "Prices and room totals are calculated automatically")
+        pause(page, 2_200)
 
-        caption(page, "4. 點選「匯出 PDF」")
+        caption(page, "4. Export the list as a PDF")
         pdf_button = page.locator("#__ikea_wishlist_host__ #btnPdf")
         pdf_button.scroll_into_view_if_needed()
-        box = pdf_button.bounding_box()
-        if box:
-            page.mouse.move(
-                box["x"] + box["width"] / 2,
-                box["y"] + box["height"] / 2,
-                steps=28,
-            )
-        pause(page, 450)
+        pause(page, 650)
         with context.expect_page(timeout=10_000) as popup_info:
-            pdf_button.click(force=True)
+            smooth_click(page, pdf_button)
         export_page = popup_info.value
         pause(page, 900)
 
@@ -223,14 +271,14 @@ def record(extension_dir: Path, work_dir: Path) -> tuple[Path, Path, float]:
 
 def build_assets(main_video: Path, export_video: Path, trim_start: float) -> None:
     ASSETS_DIR.mkdir(parents=True, exist_ok=True)
-    mp4_path = ASSETS_DIR / "ikea-wishlist-demo.mp4"
-    gif_path = ASSETS_DIR / "ikea-wishlist-demo.gif"
-    poster_path = ASSETS_DIR / "ikea-wishlist-demo-poster.png"
+    mp4_path = ASSETS_DIR / "ikea-shopping-list-helper.mp4"
+    gif_path = ASSETS_DIR / "ikea-shopping-list-helper.gif"
+    poster_path = ASSETS_DIR / "ikea-shopping-list-helper-poster.png"
 
     main_duration = media_duration(main_video)
     trimmed_main_duration = main_duration - trim_start
     if trimmed_main_duration <= TRANSITION_SECONDS:
-        raise RuntimeError("主影片太短，無法進行剪輯。")
+        raise RuntimeError("The main recording is too short to edit.")
     transition_offset = trimmed_main_duration - TRANSITION_SECONDS
 
     run(
@@ -299,7 +347,7 @@ def build_assets(main_video: Path, export_video: Path, trim_start: float) -> Non
         ]
     )
 
-    print("\n錄影完成：")
+    print("\nRecording complete:")
     print(f"- {mp4_path.relative_to(ROOT)}")
     print(f"- {gif_path.relative_to(ROOT)}")
     print(f"- {poster_path.relative_to(ROOT)}")
@@ -308,7 +356,7 @@ def build_assets(main_video: Path, export_video: Path, trim_start: float) -> Non
 def main() -> None:
     require_command("ffmpeg")
     require_command("ffprobe")
-    with tempfile.TemporaryDirectory(prefix="ikea-wishlist-demo-") as temp:
+    with tempfile.TemporaryDirectory(prefix="ikea-shopping-list-helper-") as temp:
         work_dir = Path(temp)
         extension_dir = make_recording_extension(work_dir)
         main_video, export_video, trim_start = record(extension_dir, work_dir)

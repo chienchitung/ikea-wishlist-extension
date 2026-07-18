@@ -14,6 +14,22 @@
   "use strict";
 
   const storage = global.__ikeaStorage;
+  const i18n = global.__ikeaI18n;
+  const adapter = global.__ikeaAdapter;
+
+  // 面板文字目前顯示的語言，開頭先用同步的網域猜測（跟 CURRENCY_PREFIX 同一個模式，
+  // 不用等 chrome.storage 讀回來），refresh() 讀到 settings.locale 後才會用使用者
+  // 明確選過的語言覆蓋過去，見 refresh() 內的說明。
+  let currentLocale = i18n.resolveLocale(null);
+  function t(key, params) {
+    return i18n.translate(currentLocale, key, params);
+  }
+
+  // "全部" 這個分類原本直接拿中文字串當內部識別值（跟畫面顯示文字寫死綁在一起），
+  // 多語系之後畫面顯示要跟著語言變，但內部比對值不能跟著變——不然使用者切換語言、
+  // 或未來擴充語言時，任何存了「全部」這個舊字串的地方都會突然比對失敗。用一個
+  // 不會跟真實空間名稱撞名的固定英文字串當內部識別值，畫面顯示另外用 t('room.all') 组。
+  const ALL_ROOMS = "__ALL_ROOMS__";
 
   const PANEL_CSS = `
     /* all:initial 理論上已經把 font-size 重設成瀏覽器預設的 16px（跟被裝進哪個網站無關），
@@ -224,21 +240,61 @@
       '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.336 5.52055C14.2336 3.62376 17.3096 3.62401 19.2069 5.52129C20.2067 6.52115 20.6796 7.85005 20.6259 9.15761C20.6151 12.2138 18.4184 14.8654 16.4892 16.6366C15.4926 17.5517 14.5004 18.2923 13.7593 18.8036C13.3879 19.0598 13.0771 19.2601 12.8574 19.3973C12.7475 19.466 12.6601 19.519 12.5992 19.5555C12.5687 19.5737 12.5448 19.5879 12.5279 19.5978L12.5079 19.6094L12.502 19.6129L12.5001 19.614C12.5001 19.614 12.4989 19.6147 11.9999 18.748C11.501 19.6147 11.5005 19.6144 11.5005 19.6144L11.4979 19.6129L11.4919 19.6094L11.472 19.5978C11.4551 19.5879 11.4312 19.5737 11.4007 19.5555C11.3397 19.519 11.2524 19.466 11.1425 19.3973C10.9227 19.2601 10.612 19.0598 10.2405 18.8036C9.49947 18.2923 8.50726 17.5517 7.51063 16.6366C5.58146 14.8654 3.38477 12.2139 3.37399 9.15765C3.32024 7.85008 3.79314 6.52117 4.79301 5.52129C6.69054 3.62376 9.76704 3.62376 11.6646 5.52129L11.9993 5.856L12.3353 5.52129L12.336 5.52055ZM11.9999 17.573C12.1727 17.462 12.384 17.3226 12.6236 17.1573C13.3125 16.6821 14.2267 15.9988 15.1366 15.1634C17.0157 13.4381 18.6259 11.2919 18.6259 9.13506V9.11213L18.627 9.08922C18.6626 8.31221 18.3844 7.52727 17.7926 6.9355C16.6762 5.81903 14.866 5.81902 13.7495 6.9355L13.7481 6.93689L11.9965 8.68166L10.2504 6.9355C9.13387 5.81903 7.3237 5.81903 6.20722 6.9355C5.61546 7.52727 5.33724 8.31221 5.3729 9.08922L5.37395 9.11213V9.13507C5.37395 11.2919 6.98418 13.4381 8.86325 15.1634C9.77312 15.9988 10.6874 16.6821 11.3762 17.1573C11.6159 17.3226 11.8271 17.462 11.9999 17.573Z"/></svg>'
   };
 
-  // 依網域決定幣別符號，同一份程式碼在 ikea.com.tw／ikea.com.hk 都要顯示對的幣別
-  const CURRENCY_PREFIX = location.hostname.includes("ikea.com.hk") ? "HK$" : "NT$";
+  // 全球平台（www.ikea.com/{國家}/{語言}）每個市場貨幣都不一樣，依 storage.currentMarket()
+  // 判斷出的市場代碼對應到常見貨幣符號；沒對到的市場（清單裡還沒逐一驗證過貨幣符號的）
+  // 保守地直接顯示 ISO 貨幣代碼加空白，不猜一個有可能顯示錯誤的符號。
+  const GLOBAL_CURRENCY_BY_MARKET = {
+    GB: "£", DE: "€", FR: "€", IT: "€", ES: "€", PT: "€", NL: "€", BE: "€", AT: "€",
+    IE: "€", FI: "€", SK: "€", LT: "€", LV: "€", EE: "€", SI: "€", HR: "€", GR: "€", CY: "€", BG: "€",
+    US: "$", PR: "$", DO: "RD$", CA: "CA$", AU: "A$", NZ: "NZ$", MX: "MX$", CL: "CLP$", CO: "COP$",
+    JP: "¥", KR: "₩", IN: "₹", TH: "฿", PH: "₱", MY: "RM", SG: "S$",
+    SE: "kr", NO: "kr", DK: "kr", IS: "kr", PL: "zł", CZ: "Kč", HU: "Ft", RO: "lei", TR: "₺",
+    CH: "CHF", UA: "₴", IL: "₪", RS: "RSD ",
+    AE: "AED ", SA: "SAR ", QA: "QAR ", KW: "KWD ", BH: "BHD ", OM: "OMR ", JO: "JOD ",
+    EG: "EGP ", MA: "MAD "
+  };
+  function currencyPrefixFor(market) {
+    if (market === "HK") return "HK$";
+    if (market === "TW") return "NT$";
+    if (market === "ID") return "Rp";
+    if (market === "CN") return "¥"; // 實測 ikea.cn PDP 自己顯示的金額也是這個符號，見 site-adapter.js
+    if (GLOBAL_CURRENCY_BY_MARKET[market]) return GLOBAL_CURRENCY_BY_MARKET[market];
+    return market ? `${market} ` : "$";
+  }
+  const CURRENCY_PREFIX = currencyPrefixFor(storage.currentMarket());
 
+  /**
+   * 各國幣別小數位規則不一樣（歐元/英鎊/美元常見到小數兩位，日圓/韓元/新台幣/港幣
+   * 通常沒有小數），原本這裡固定 Math.round() 成整數，抓到的金額只要官網原本有小數
+   * （例如 £54.99），就會被無條件捨去變成 £55、£54，跟官網結帳頁對不起來。改成不主動
+   * 捨去也不主動補零：抓到的數字本來有小數就照樣顯示（最多 2 位），沒有小數就不顯示
+   * 小數點——完全反映 parsePriceNumber() 從官網原始資料解析出來的實際精度，不做任何
+   * 四捨五入。
+   */
   function fmt(n) {
-    return CURRENCY_PREFIX + Math.round(n).toLocaleString("en-US");
+    const hasDecimals = Math.abs(n % 1) > 0.001;
+    return CURRENCY_PREFIX + n.toLocaleString("en-US", { minimumFractionDigits: hasDecimals ? 2 : 0, maximumFractionDigits: 2 });
   }
 
-  /** 金額輸入框（例如 Planner 手動輸入表單）要邊打邊顯示千分位，type="number" 原生不支援逗號，改用文字輸入框自己格式化 */
+  /**
+   * 金額輸入框（例如 Planner 手動輸入表單、單價手動修改）要邊打邊顯示千分位，type="number"
+   * 原生不支援逗號，改用文字輸入框自己格式化。原本只留數字（把小數點也濾掉），歐元/英鎊
+   * 這類有小數的幣別手動輸入「54.99」會被濾成「5499」再排千分位變成「5,499」，金額整個
+   * 錯掉——這裡放行一個小數點，小數部分最多留 2 位（多打的直接截斷，不四捨五入，因為
+   * 使用者可能還在輸入中，此時捨去中間值沒有意義）。
+   */
   function formatPriceInputValue(raw) {
-    const digits = String(raw || "").replace(/[^\d]/g, "");
-    return digits ? Number(digits).toLocaleString("en-US") : "";
+    const cleaned = String(raw || "").replace(/[^\d.]/g, "");
+    const firstDot = cleaned.indexOf(".");
+    const intPart = firstDot === -1 ? cleaned : cleaned.slice(0, firstDot);
+    const decPart = firstDot === -1 ? "" : "." + cleaned.slice(firstDot + 1).replace(/\./g, "").slice(0, 2);
+    if (!intPart && !decPart) return "";
+    return (intPart ? Number(intPart).toLocaleString("en-US") : "0") + decPart;
   }
   function parsePriceInputValue(raw) {
-    const digits = String(raw || "").replace(/[^\d]/g, "");
-    return digits ? Math.max(0, parseInt(digits, 10)) : 0;
+    const cleaned = String(raw || "").replace(/[^\d.]/g, "");
+    const n = parseFloat(cleaned);
+    return isNaN(n) ? 0 : Math.max(0, n);
   }
   /** 邊打邊加千分位逗號的同時，把游標維持在使用者剛打的那個數字後面，不要每次都跳到最後面 */
   function onPriceInputFormat(e) {
@@ -261,6 +317,32 @@
   // 手動輸入表單目前是在「編輯」哪個既有項目（null 代表這次送出是新增，不是編輯）
   let plannerEditingItemId = null;
 
+  /**
+   * 使用者實測回報：切換分頁之後想改語言設定，畫面完全沒反應，DevTools Console 只留下
+   * 一行看不出所以然的「storage.js:93 Uncaught (in promise)」。根因是「擴充功能被重新
+   * 載入過（chrome://extensions 按了重新載入圖示），但這個分頁本身還沒重新整理」—— 這種
+   * 狀態下這個分頁的 JS context 已經跟被換掉的新版擴充功能徹底斷開，這個分頁裡任何一個
+   * chrome.storage 呼叫都會直接丟出／回傳「Extension context invalidated」，沒有任何
+   * 辦法在這個分頁的 JS 裡恢復，只能重新整理分頁。開發階段（尤其這個專案改一輪測一輪的
+   * 節奏）很容易發生：改完程式碼重新載入擴充功能，但某個測試中的分頁忘記跟著重新整理。
+   *
+   * storage.js 裡任何一個 chrome.storage 呼叫都可能踩到這個狀態，call site 太多、也
+   * 分散在 storage.js／content-script.js／panel.js 三個檔案，沒辦法每一個都個別包
+   * try/catch。改用一個模組層級只註冊一次的全域 unhandledrejection 監聽器統一攔截，
+   * 辨識訊息是不是這個特定錯誤，是的話用 toast 明確告訴使用者「請重新整理頁面」——不是
+   * 讓使用者對著一個看起來什麼事都沒發生的畫面猜是不是自己操作錯了。刻意只攔截「訊息
+   * 吻合這個特定錯誤」的 rejection，其他原因的 rejection 不動它，繼續照原本的行為印在
+   * Console，不要把這個安全網變成把所有錯誤都吃掉、不留痕跡的黑洞。
+   */
+  window.addEventListener("unhandledrejection", (event) => {
+    const message = event.reason && (event.reason.message || String(event.reason));
+    if (!message || !/extension context invalidated/i.test(message)) return;
+    event.preventDefault();
+    // 面板可能都還沒掛載完成（els 還是 undefined）就先踩到這個狀態，這裡沒有 UI
+    // 可以顯示 toast，安靜放棄即可，不需要再丟出新的例外。
+    if (els && els.toastRegion) toast(t("toast.extensionReloaded"));
+  });
+
   function mountPanel() {
     if (document.getElementById("__ikea_wishlist_host__")) return;
     const host = document.createElement("div");
@@ -272,106 +354,129 @@
     style.textContent = PANEL_CSS;
     shadow.appendChild(style);
 
+    buildRoot();
+
+    state = { items: [], rooms: i18n.getDefaultRooms(currentLocale), settings: { defaultEmail: "", rooms: [] }, activeRoom: ALL_ROOMS };
+
+    refresh();
+    storage.onChange(refresh);
+    logFontSizeDiagnostic();
+  }
+
+  /**
+   * 面板的固定「外殼」（標籤、抽屜、設定/還原/加入清單這幾個彈窗的標題與說明文字）
+   * 只在掛載時組一次，不像清單項目那樣每次 refresh() 都重繪，所以切換語言時這些
+   * 固定文字不會自動更新——refresh() 偵測到 settings.locale 實際改變時會整個
+   * 重建這個外殼（見 refresh() 內的說明），這裡獨立成一個函式方便重複呼叫。
+   * 重建只換掉 .root 裡的 DOM 節點本身，不動 shadow host／state／selectedIds
+   * 這些模組層級的狀態，也不會重複註冊 storage.onChange（那行只在 mountPanel()
+   * 呼叫一次）。
+   */
+  function buildRoot() {
+    const old = shadow.querySelector(".root");
+    if (old) old.remove();
+
     const root = document.createElement("div");
     root.className = "root";
     root.innerHTML = `
-      <button class="tab" id="tab"><span>採購清單</span><span class="badge" id="tabBadge">0</span></button>
+      <button class="tab" id="tab"><span>${t("tab.label")}</span><span class="badge" id="tabBadge">0</span></button>
       <div class="scrim" id="scrim"></div>
-      <aside class="drawer" id="drawer" aria-label="採購清單面板">
+      <aside class="drawer" id="drawer" aria-label="${t("drawer.ariaLabel")}">
         <div class="drawer-head">
           <div>
-            <h2>我的採購清單</h2>
-            <p id="headSubtitle">尚未加入商品</p>
+            <h2>${t("drawer.title")}</h2>
+            <p id="headSubtitle">${t("drawer.emptySubtitle")}</p>
           </div>
           <div class="head-actions">
-            <button class="settings-btn" id="btnSettings" aria-label="清單設定" title="Email 與空間設定">${ICONS.gear}<span>設定</span></button>
-            <button class="icon-btn" id="btnClose" aria-label="關閉">${ICONS.close}</button>
+            <button class="settings-btn" id="btnSettings" aria-label="${t("settings.btnAriaLabel")}" title="${t("settings.btnTitle")}">${ICONS.gear}<span>${t("settings.btnLabel")}</span></button>
+            <button class="icon-btn" id="btnClose" aria-label="${t("close.ariaLabel")}">${ICONS.close}</button>
           </div>
         </div>
         <div class="room-chips" id="roomChips"></div>
         <div class="list-toolbar" id="listToolbar">
-          <label class="select-all"><input type="checkbox" id="selectAllCheckbox">全選</label>
-          <button class="bulk-delete-btn" id="btnBulkDelete" type="button" hidden>${ICONS.trash}<span>刪除已選取（<span id="bulkDeleteCount">0</span>）</span></button>
+          <label class="select-all"><input type="checkbox" id="selectAllCheckbox">${t("toolbar.selectAll")}</label>
+          <button class="bulk-delete-btn" id="btnBulkDelete" type="button" hidden>${ICONS.trash}<span id="bulkDeleteLabel"></span></button>
         </div>
         <div class="item-list" id="itemList"></div>
         <div class="drawer-foot">
-          <div class="total-row"><span class="total-label" id="totalLabel">總金額</span><span class="total-value" id="totalValue">${CURRENCY_PREFIX}0</span></div>
-          <div class="total-caption">實際金額以官網結帳頁顯示為準，可能因活動或門市庫存調整</div>
-          <button class="btn btn-primary" id="btnPdf">${ICONS.pdf}匯出 PDF</button>
-          <button class="btn btn-outline" id="btnEmail" style="width:100%">${ICONS.mail}Email 寄送清單內容</button>
-          <p class="disclaimer">本工具由第三方獨立開發，非 IKEA 官方服務。</p>
+          <div class="total-row"><span class="total-label" id="totalLabel">${t("totals.grand")}</span><span class="total-value" id="totalValue">${CURRENCY_PREFIX}0</span></div>
+          <div class="total-caption">${t("totals.caption")}</div>
+          <button class="btn btn-primary" id="btnPdf">${ICONS.pdf}${t("btn.exportPdf")}</button>
+          <button class="btn btn-outline" id="btnEmail" style="width:100%">${ICONS.mail}${t("btn.emailList")}</button>
+          <p class="disclaimer">${t("disclaimer")}</p>
         </div>
       </aside>
       <div class="modal-scrim" id="settingsScrim">
         <div class="modal">
-          <h3>清單設定</h3>
+          <h3>${t("settings.title")}</h3>
           <div class="field toggle-row">
             <div>
-              <div class="toggle-row-title">啟用擴充功能</div>
-              <div class="toggle-row-desc">關閉後，商品頁的愛心會恢復官網原本的點擊行為（可能導去登入頁），清單標籤也會先隱藏。要再打開設定，點工具列的擴充功能圖示即可。</div>
+              <div class="toggle-row-title">${t("settings.enableTitle")}</div>
+              <div class="toggle-row-desc">${t("settings.enableDesc")}</div>
             </div>
             <label class="switch">
               <input type="checkbox" id="settingsEnabledToggle" checked>
               <span class="switch-slider"></span>
             </label>
           </div>
-          <p>設定寄送信箱，或新增/移除採購空間分類。</p>
-          <div class="field"><label>Email 寄送清單時的預設收件人</label><input type="email" id="settingsEmail" placeholder="you@example.com"></div>
+          <p>${t("settings.intro")}</p>
+          <div class="field"><label>${t("settings.localeLabel")}</label><select id="settingsLocale"></select></div>
+          <div class="field"><label>${t("settings.emailLabel")}</label><input type="email" id="settingsEmail" placeholder="${t("settings.emailPlaceholder")}"></div>
           <div class="field">
             <div class="room-manage-head">
-              <label>空間分類</label>
-              <button class="restore-link" id="btnRestoreRooms" type="button" title="只會把被刪掉的預設空間補回來，不會動到已經加入的商品或你自己新增的空間">${ICONS.addBack}找回預設空間</button>
+              <label>${t("settings.roomsLabel")}</label>
+              <button class="restore-link" id="btnRestoreRooms" type="button" title="${t("settings.restoreRoomsTitle")}">${ICONS.addBack}${t("settings.restoreRoomsBtn")}</button>
             </div>
             <div class="room-manage" id="roomManage"></div>
             <div class="field-row">
-              <input type="text" id="newRoomInput" placeholder="新增空間，例如：更衣室">
-              <button class="btn btn-outline" id="btnAddRoom" style="flex:0 0 auto;padding:0 16px;">新增</button>
+              <input type="text" id="newRoomInput" placeholder="${t("settings.newRoomPlaceholder")}">
+              <button class="btn btn-outline" id="btnAddRoom" style="flex:0 0 auto;padding:0 16px;">${t("settings.addBtn")}</button>
             </div>
           </div>
-          <button class="restore-link" id="btnOpenRestore" type="button" style="margin:4px 0 4px;">${ICONS.restore}清單被刪了？從備份還原</button>
+          <button class="restore-link" id="btnOpenRestore" type="button" style="margin:4px 0 4px;">${ICONS.restore}${t("settings.openRestoreBackup")}</button>
           <div class="modal-actions">
-            <button class="btn btn-outline" id="btnCancelSettings" style="flex:1">取消</button>
-            <button class="btn btn-primary" id="btnSaveSettings" style="flex:1;height:44px;font-size:13px;margin-bottom:0">儲存</button>
+            <button class="btn btn-outline" id="btnCancelSettings" style="flex:1">${t("common.cancel")}</button>
+            <button class="btn btn-primary" id="btnSaveSettings" style="flex:1;height:44px;font-size:13px;margin-bottom:0">${t("common.save")}</button>
           </div>
         </div>
       </div>
       <div class="modal-scrim" id="restoreScrim">
         <div class="modal">
-          <h3>從備份還原</h3>
+          <h3>${t("restore.title")}</h3>
           <div id="restoreStepPaste">
-            <p>如果清單被不小心刪除，且你有之前匯出的 PDF：打開 PDF，找到最下面「備份資料」那段文字，整段複製後貼在這裡。</p>
-            <div class="field"><textarea id="restoreTextarea" placeholder="貼上 PDF 裡的備份文字..."></textarea></div>
+            <p>${t("restore.pasteInstructions")}</p>
+            <div class="field"><textarea id="restoreTextarea" placeholder="${t("restore.textareaPlaceholder")}"></textarea></div>
             <div class="modal-actions">
-              <button class="btn btn-outline" id="btnCancelRestore" style="flex:1">取消</button>
-              <button class="btn btn-primary" id="btnParseRestore" style="flex:1;height:44px;font-size:13px;margin-bottom:0">解析備份</button>
+              <button class="btn btn-outline" id="btnCancelRestore" style="flex:1">${t("common.cancel")}</button>
+              <button class="btn btn-primary" id="btnParseRestore" style="flex:1;height:44px;font-size:13px;margin-bottom:0">${t("restore.parseBtn")}</button>
             </div>
           </div>
           <div id="restoreStepReview" hidden>
             <p id="restoreReviewSummary"></p>
             <div class="restore-list" id="restoreCheckList"></div>
             <div class="modal-actions">
-              <button class="btn btn-outline" id="btnBackToPaste" style="flex:1">上一步</button>
-              <button class="btn btn-primary" id="btnConfirmRestore" style="flex:1;height:44px;font-size:13px;margin-bottom:0">加入清單</button>
+              <button class="btn btn-outline" id="btnBackToPaste" style="flex:1">${t("restore.back")}</button>
+              <button class="btn btn-primary" id="btnConfirmRestore" style="flex:1;height:44px;font-size:13px;margin-bottom:0">${t("restore.confirmImport")}</button>
             </div>
           </div>
         </div>
       </div>
       <div class="modal-scrim" id="plannerAddScrim">
         <div class="modal">
-          <h3>加入設計組合到採購清單</h3>
-          <p>Planner 設計組合抓不到官網那種商品資料，這幾欄請自己確認或修改。</p>
-          <div class="field"><label>商品名稱</label><input type="text" id="plannerAddName" placeholder="例如：BILLY 書櫃組合"></div>
-          <div class="field"><label>設計編號</label><input type="text" id="plannerAddArticleNo" placeholder="例如：32GQ6TK"></div>
-          <div class="field"><label>金額</label><input type="text" inputmode="numeric" id="plannerAddPrice" placeholder="0"></div>
-          <div class="field"><label>加入空間</label><select id="plannerAddRoom"></select></div>
+          <h3 id="plannerAddTitle">${t("quickAdd.titlePlanner")}</h3>
+          <p id="plannerAddDesc">${t("quickAdd.descPlanner")}</p>
+          <div class="field"><label>${t("quickAdd.nameLabel")}</label><input type="text" id="plannerAddName" placeholder="${t("quickAdd.namePlaceholder")}"></div>
+          <div class="field"><label id="plannerAddArticleNoLabel">${t("quickAdd.articleNoLabelPlanner")}</label><input type="text" id="plannerAddArticleNo" placeholder="${t("quickAdd.articleNoPlaceholderPlanner")}"></div>
+          <div class="field"><label>${t("quickAdd.priceLabel")}</label><input type="text" inputmode="numeric" id="plannerAddPrice" placeholder="0"></div>
+          <div class="field"><label>${t("quickAdd.roomLabel")}</label><select id="plannerAddRoom"></select></div>
           <div class="modal-actions">
-            <button class="btn btn-outline" id="btnCancelPlannerAdd" style="flex:1">取消</button>
-            <button class="btn btn-primary" id="btnConfirmPlannerAdd" style="flex:1;height:44px;font-size:13px;margin-bottom:0">加入清單</button>
+            <button class="btn btn-outline" id="btnCancelPlannerAdd" style="flex:1">${t("common.cancel")}</button>
+            <button class="btn btn-primary" id="btnConfirmPlannerAdd" style="flex:1;height:44px;font-size:13px;margin-bottom:0">${t("quickAdd.addToList")}</button>
           </div>
         </div>
       </div>
       <div class="toast-region" id="toastRegion"></div>
-      <button class="planner-quick-add" id="plannerQuickAdd" type="button" hidden>${ICONS.heart}<span id="plannerQuickAddLabel">加入採購清單</span></button>
+      <button class="planner-quick-add" id="plannerQuickAdd" type="button" hidden>${ICONS.heart}<span id="plannerQuickAddLabel">${t("quickAdd.floatingLabelAdd")}</span></button>
     `;
     shadow.appendChild(root);
 
@@ -389,11 +494,12 @@
       settingsScrim: shadow.getElementById("settingsScrim"),
       settingsEmail: shadow.getElementById("settingsEmail"),
       settingsEnabledToggle: shadow.getElementById("settingsEnabledToggle"),
+      settingsLocale: shadow.getElementById("settingsLocale"),
       roomManage: shadow.getElementById("roomManage"),
       newRoomInput: shadow.getElementById("newRoomInput"),
       selectAllCheckbox: shadow.getElementById("selectAllCheckbox"),
       btnBulkDelete: shadow.getElementById("btnBulkDelete"),
-      bulkDeleteCount: shadow.getElementById("bulkDeleteCount"),
+      bulkDeleteLabel: shadow.getElementById("bulkDeleteLabel"),
       restoreScrim: shadow.getElementById("restoreScrim"),
       restoreStepPaste: shadow.getElementById("restoreStepPaste"),
       restoreStepReview: shadow.getElementById("restoreStepReview"),
@@ -403,19 +509,32 @@
       plannerQuickAdd: shadow.getElementById("plannerQuickAdd"),
       plannerQuickAddLabel: shadow.getElementById("plannerQuickAddLabel"),
       plannerAddScrim: shadow.getElementById("plannerAddScrim"),
+      plannerAddTitle: shadow.getElementById("plannerAddTitle"),
+      plannerAddDesc: shadow.getElementById("plannerAddDesc"),
       plannerAddName: shadow.getElementById("plannerAddName"),
+      plannerAddArticleNoLabel: shadow.getElementById("plannerAddArticleNoLabel"),
       plannerAddArticleNo: shadow.getElementById("plannerAddArticleNo"),
       plannerAddPrice: shadow.getElementById("plannerAddPrice"),
       plannerAddRoom: shadow.getElementById("plannerAddRoom"),
       btnConfirmPlannerAdd: shadow.getElementById("btnConfirmPlannerAdd")
     };
 
-    state = { items: [], rooms: storage.DEFAULT_ROOMS.slice(), settings: { defaultEmail: "", rooms: [] }, activeRoom: "全部" };
-
+    populateLocaleSelect();
     wireEvents();
-    refresh();
-    storage.onChange(refresh);
-    logFontSizeDiagnostic();
+  }
+
+  /**
+   * 設定彈窗的語言下拉選單：不再放一個獨立的「自動」選項讓使用者選——使用者反應這樣
+   * 反而讓人搞不清楚目前實際套用的是哪個語言。改成下拉選單只列出 i18n.js 支援的每一種
+   * 真正語言，預設選到哪一個由 openSettings() 決定：如果使用者還沒手動選過
+  * （settings.locale 是空字串），就先選到「依目前這個國家官網判斷出來的語言」
+   * （currentLocale），使用者一眼就能看到系統幫他判斷的是哪個語言，也可以直接在同一份
+   * 清單裡改選別的語言，不用先切到「自動」再切回別的。
+   */
+  function populateLocaleSelect() {
+    els.settingsLocale.innerHTML = i18n.LOCALES.map(
+      (code) => `<option value="${code}">${escapeHtml(i18n.LOCALE_NAMES[code])}</option>`
+    ).join("");
   }
 
   /**
@@ -454,9 +573,21 @@
   function wireEvents() {
     els.tab.addEventListener("click", openDrawer);
     els.scrim.addEventListener("click", closeDrawer);
+    // 這顆浮動按鈕現在不是只有 Planner 在用：一般商品頁（TW/HK、全球平台）現在也會靠
+    // content-script.js 呼叫 showPlannerQuickAdd() 顯示同一顆按鈕，當作官網原生愛心
+    // 之外「更顯眼、確定是我們自己清單」的第二個入口。兩種情境都開同一個表單彈窗
+    // （openPlannerAddModal），差別只在表單裡的標題／說明／貨號欄位標籤文字，以及
+    // 預填的資料可信度：Planner 的資料是猜的（見 extractPlannerDesign() 的說明），
+    // 一般商品頁的資料已經跟原生愛心按鈕共用同一套可靠的擷取邏輯（extractProduct()／
+    // extractGlobalProduct()）。即使資料可靠，還是先讓使用者看一眼再確認送出，比
+    // 直接默默加入更保險——這個專案裡商品擷取邏輯出過不少次邊界案例的錯，見
+    // DEVELOPMENT.md。
     els.plannerQuickAdd.addEventListener("click", () => {
-      if (plannerProduct) openPlannerAddModal(plannerProduct);
-      else toast("找不到目前設計的資料，請確認正在編輯或檢視一個設計");
+      if (!plannerProduct) {
+        toast(t("quickAdd.noDataToast"));
+        return;
+      }
+      openPlannerAddModal(plannerProduct);
     });
     els.plannerAddScrim.addEventListener("click", (e) => {
       if (e.target === els.plannerAddScrim) closePlannerAddModal();
@@ -544,14 +675,142 @@
     return settings;
   }
 
-  async function refresh() {
+  /**
+   * 12 個內建預設空間分類（見 i18n.js 的 DEFAULT_ROOMS_BY_LOCALE）目前的資料模型是直接把「顯示字串」存成
+   * item.room／settings.rooms 的實際值，不是存一個語言無關的 key——切換面板語言後，
+   * 如果不主動把「已經存在、被識別為內建預設分類」的房間名稱改名成新語言的版本，
+   * 畫面上的空間分類就會卡在建立當下的語言，不會跟著切換（使用者實測回報的問題）。
+   * 建一個「不管哪個語言、哪個 index」的反查表：只要目前存的名字剛好等於任一語言的
+   * 第 i 個預設分類，就統一改名成目前語言的第 i 個版本。使用者自己手動新增、不在這份
+   * 對照表裡的自訂空間名稱完全不會被這個機制動到，也不會被誤判成預設分類。
+   */
+  function normalizeRoomKey(name) {
+    return String(name).trim().toLowerCase();
+  }
+
+  /**
+   * 已經證實會出現在使用者實際資料裡、但已經不在目前 10 種語言 12 分類清單裡的舊版
+   * 空間名稱，統一在這裡救回來（對應到現在分類清單裡語意最接近的那一個，index 一律
+   * 用 zh-TW 版本的字串去查，實際套用時會轉成當下語言的版本，跟 buildDefaultRoomLookup()
+   * 下面的邏輯共用）：
+   *   - Living Room／Dining Room／Entryway：v24 以前自創的 8 分類，翻成英文後的舊版本。
+   *     「Living Room」單純是大小寫問題，靠 rename() 的大小寫正規化比對就能自動接上，
+   *     不需要在這裡特別列；「Dining Room」／「Entryway」整個詞已經換成「Dining」／
+   *     「Hallway」，正規化救不了，所以列在這裡。
+   *   - 花園／Garden／ガーデン／정원：這幾個是「花園」分類改名成「戶外空間」之前的舊字串
+   *     （見 i18n.js 的 DEFAULT_ROOMS_BY_LOCALE 說明），統一併進新的「戶外空間」分類。
+   *   - 陽台／Balcony：v26 拿掉陽台分類時因為沒有清楚對應到哪個新分類，一直沒有處理、
+   *     維持當一般自訂空間。這次「花園」改名成語意更廣的「戶外空間」之後有了合理的
+   *     去處，這裡一併救回來，不用再讓使用者自己手動處理這個從 v26 就存在的孤兒分類。
+   *   - 書房／Study／書斎／서재：這幾個是「書房」分類併入「辦公室」之前的舊字串，統一
+   *     併進「辦公室」分類（見 i18n.js 同一段說明——JP／KR 官網自己的真實選單都是把
+   *     這兩個分類合併成一個，不是兩個獨立分類）。
+   */
+  const LEGACY_ROOM_ALIASES = {
+    "dining room": "餐廳",
+    entryway: "玄關",
+    "花園": "戶外空間",
+    garden: "戶外空間",
+    "ガーデン": "戶外空間",
+    "정원": "戶外空間",
+    "陽台": "戶外空間",
+    balcony: "戶外空間",
+    "書房": "辦公室",
+    study: "辦公室",
+    "書斎": "辦公室",
+    "서재": "辦公室"
+  };
+
+  function buildDefaultRoomLookup() {
+    const lookup = new Map();
+    i18n.LOCALES.forEach((locale) => {
+      i18n.getDefaultRooms(locale).forEach((name, idx) => lookup.set(normalizeRoomKey(name), idx));
+    });
+    const zhTWRooms = i18n.getDefaultRooms("zh-TW");
+    Object.keys(LEGACY_ROOM_ALIASES).forEach((legacyKey) => {
+      const idx = zhTWRooms.indexOf(LEGACY_ROOM_ALIASES[legacyKey]);
+      if (idx !== -1 && !lookup.has(legacyKey)) lookup.set(legacyKey, idx);
+    });
+    return lookup;
+  }
+
+  async function cleanupRoomNamesForLocale(items, settings, locale) {
+    const lookup = buildDefaultRoomLookup();
+    const targetRooms = i18n.getDefaultRooms(locale);
+    const rename = (name) => {
+      const idx = lookup.get(normalizeRoomKey(name));
+      return idx === undefined ? name : targetRooms[idx];
+    };
+
+    let itemsChanged = false;
+    items.forEach((item) => {
+      const renamed = rename(item.room);
+      if (renamed !== item.room) {
+        item.room = renamed;
+        itemsChanged = true;
+      }
+    });
+    if (itemsChanged) await storage.setItems(items);
+
+    if (Array.isArray(settings.rooms)) {
+      const renamedRooms = settings.rooms.map(rename);
+      const roomsChanged = renamedRooms.some((r, i) => r !== settings.rooms[i]);
+      if (roomsChanged) settings = await storage.setSettings({ rooms: renamedRooms });
+    }
+    if (state.activeRoom !== ALL_ROOMS) state.activeRoom = rename(state.activeRoom);
+    return { items, settings };
+  }
+
+  /**
+   * refresh() 可能被同時觸發好幾次：cleanupRoomNamesForLocale() 切換語言時會連續呼叫
+   * storage.setItems()／storage.setSettings() 兩次，各自觸發一次 chrome.storage.onChanged
+   * → storage.onChange(refresh) → 又呼叫一次 refresh()；如果沒有防護，這些呼叫會同時
+   * 並行執行，各自獨立讀一份 items/settings、各自獨立跑一次改名邏輯、各自獨立寫回——
+   * 寫入順序如果跟預期不同，後寫入的那次可能是讀到「只改了一半」的舊資料寫回去，使用者
+   * 實測回報過空間名稱切換語言後變成新舊語言混在一起，根因就是這種競態，不是改名邏輯
+   * 本身寫錯。這裡用一個簡單的「同時間只允許一個真正在跑」佇列：呼叫時如果已經有一個
+   * refresh 在執行，不另外啟動新的一份，只記一個「還要再跑一次」的旗標，等目前這份
+   * 執行完再連續補跑一次（撈到當下最新的 storage 內容），不會有兩份同時讀寫同一批資料。
+   */
+  let refreshInFlight = null;
+  let refreshQueuedAgain = false;
+  function refresh() {
+    if (refreshInFlight) {
+      refreshQueuedAgain = true;
+      return refreshInFlight;
+    }
+    refreshInFlight = (async () => {
+      do {
+        refreshQueuedAgain = false;
+        await doRefresh();
+      } while (refreshQueuedAgain);
+      refreshInFlight = null;
+    })();
+    return refreshInFlight;
+  }
+
+  async function doRefresh() {
     let [items, settings] = await Promise.all([storage.getItems(), storage.getSettings()]);
     items = await cleanupLegacyNames(items);
     settings = await cleanupOtherRoomRename(items, settings);
+
+    // 使用者在設定裡明確選過的語言（settings.locale）跟目前套用的語言不一樣時，代表
+    // 剛存了新的語言偏好——面板的固定外殼（buildRoot()）只在掛載時組一次，不會自動
+    // 跟著 state 改變重繪，這裡整個重建一次外殼套用新語言。重建只換 .root 底下的
+    // DOM，不會重複註冊 storage.onChange（那行只在 mountPanel() 呼叫一次），也不會
+    // 動到 state/selectedIds 這些模組層級狀態，所以 activeRoom、已勾選的項目都會
+    // 維持原樣，只有畫面文字語言改變。
+    const resolvedLocale = i18n.resolveLocale(settings.locale);
+    if (resolvedLocale !== currentLocale) {
+      currentLocale = resolvedLocale;
+      buildRoot();
+    }
+    ({ items, settings } = await cleanupRoomNamesForLocale(items, settings, currentLocale));
+
     state.items = items;
     state.settings = settings;
     state.rooms = settings.rooms;
-    if (state.activeRoom !== "全部" && !state.rooms.includes(state.activeRoom)) state.activeRoom = "全部";
+    if (state.activeRoom !== ALL_ROOMS && !state.rooms.includes(state.activeRoom)) state.activeRoom = ALL_ROOMS;
     // 商品可能已經被移除（例如在別的分頁刪除），選取狀態要跟著清掉，不然刪除已選取
     // 會想刪一個早就不存在的 id
     const validIds = new Set(state.items.map((i) => i.id));
@@ -580,14 +839,15 @@
     const inList =
       (plannerEditingItemId && state.items.some((i) => i.id === plannerEditingItemId)) ||
       state.items.some((i) => storage.sameProduct(i, plannerProduct));
-    els.plannerQuickAddLabel.textContent = inList ? "已在採購清單中" : "加入採購清單";
+    els.plannerQuickAddLabel.textContent = inList ? t("quickAdd.floatingLabelAdded") : t("quickAdd.floatingLabelAdd");
   }
 
   /**
-   * Planner 抓到的名稱／金額都只是最佳猜測（金額固定 0，名稱可能是通用字樣），
-   * 點浮動按鈕後不直接加入，而是先開這個表單讓使用者自己確認/修改商品名稱、
-   * 設計編號、金額，再選要加到哪個空間——比起用可能不準的自動資料默默加進去，
-   * 讓使用者自己填一次會更可靠。
+   * 這個表單彈窗現在兩種情境共用：Planner 抓到的名稱／金額都只是最佳猜測（金額固定 0，
+   * 名稱可能是通用字樣），需要使用者自己確認/修改；一般商品頁（TW/HK、全球平台）的資料
+   * 已經跟原生愛心按鈕共用同一套可靠的擷取邏輯，預填的內容通常是對的，但還是先讓使用者
+   * 看一眼再確認送出，比直接默默加入更保險。文案（標題／說明／貨號欄位標籤）依
+   * adapter.isPlannerPage() 動態切換，不能寫死成 Planner 專屬的字樣。
    */
   function openPlannerAddModal(product) {
     // 優先用已經記住的項目 id 找既有項目（見 updatePlannerQuickAddLabel 的說明），
@@ -596,13 +856,39 @@
     const existingById = plannerEditingItemId ? state.items.find((i) => i.id === plannerEditingItemId) : null;
     const existing = existingById || state.items.find((i) => storage.sameProduct(i, product));
     plannerEditingItemId = existing ? existing.id : null;
-    const base = existing || product;
+    const onPlanner = adapter.isPlannerPage();
+    let base = existing || product;
+    // 舊版可能已經把土耳其頁面的「Ürün Bilgileri」（商品資訊）存成名稱。一般商品頁重新
+    // 擷取到正確名稱後，表單應以新名稱修復這種已知通用字樣；其他使用者自行修改的名稱
+    // 仍優先保留，不會被自動覆蓋。按下儲存後沿用既有 id，直接更新原項目。
+    if (
+      !onPlanner &&
+      existing &&
+      storage.isGenericProductName(existing.name) &&
+      product.name &&
+      !storage.isGenericProductName(product.name)
+    ) {
+      base = {
+        ...existing,
+        name: product.name,
+        price: Number(product.price) > 0 ? product.price : existing.price,
+        articleNo: product.articleNo || existing.articleNo,
+        url: product.url || existing.url,
+        image: product.image || existing.image
+      };
+    }
+
+    els.plannerAddTitle.textContent = onPlanner ? t("quickAdd.titlePlanner") : t("quickAdd.titleProduct");
+    els.plannerAddDesc.textContent = onPlanner ? t("quickAdd.descPlanner") : t("quickAdd.descProduct");
+    els.plannerAddArticleNoLabel.textContent = onPlanner ? t("quickAdd.articleNoLabelPlanner") : t("quickAdd.articleNoLabelProduct");
+    els.plannerAddArticleNo.placeholder = onPlanner ? t("quickAdd.articleNoPlaceholderPlanner") : "";
+
     els.plannerAddName.value = base.name || "";
     els.plannerAddArticleNo.value = base.articleNo || "";
     els.plannerAddPrice.value = base.price ? formatPriceInputValue(String(base.price)) : "";
     els.plannerAddRoom.innerHTML = state.rooms.map((r) => `<option value="${escapeHtml(r)}">${escapeHtml(r)}</option>`).join("");
     els.plannerAddRoom.value = base.room && state.rooms.includes(base.room) ? base.room : state.rooms[0];
-    els.btnConfirmPlannerAdd.textContent = plannerEditingItemId ? "儲存清單" : "加入清單";
+    els.btnConfirmPlannerAdd.textContent = plannerEditingItemId ? t("quickAdd.saveToList") : t("quickAdd.addToList");
     els.plannerAddScrim.classList.add("show");
   }
 
@@ -613,7 +899,7 @@
   async function confirmPlannerAdd() {
     const name = els.plannerAddName.value.trim();
     if (!name) {
-      toast("請輸入商品名稱");
+      toast(t("toast.nameRequired"));
       return;
     }
     const room = els.plannerAddRoom.value || state.rooms[0];
@@ -626,11 +912,11 @@
       // 不透過「先移除、再當新商品加入」那條路徑。
       await storage.updateItem(plannerEditingItemId, { name, price, articleNo, room, url });
       savedId = plannerEditingItemId;
-      toast(`已更新「${room}」清單`);
+      toast(t("toast.updatedRoom", { room }));
     } else {
       const items = await storage.setProductRoom({ name, price, articleNo, url, image: "" }, room);
       savedId = items[items.length - 1].id;
-      toast(`已加入「${room}」清單`);
+      toast(t("toast.addedToRoom", { room }));
     }
     // 記住剛存的是哪一筆、資料長怎樣：下一次自動擷取（可能還是通用字樣）跑進來時，
     // 浮動按鈕文字不會被打回「加入清單」，見 updatePlannerQuickAddLabel() 的說明。
@@ -669,21 +955,22 @@
   }
 
   function roomCount(room) {
-    return room === "全部" ? state.items.length : state.items.filter((i) => i.room === room).length;
+    return room === ALL_ROOMS ? state.items.length : state.items.filter((i) => i.room === room).length;
   }
   function roomTotal(room) {
-    const list = room === "全部" ? state.items : state.items.filter((i) => i.room === room);
+    const list = room === ALL_ROOMS ? state.items : state.items.filter((i) => i.room === room);
     return list.reduce((s, i) => s + i.price * i.qty, 0);
   }
 
   function renderChips() {
-    const rooms = ["全部", ...state.rooms];
+    const rooms = [ALL_ROOMS, ...state.rooms];
     els.roomChips.innerHTML = "";
     rooms.forEach((room) => {
       const c = roomCount(room);
+      const roomLabel = room === ALL_ROOMS ? t("room.all") : room;
       const chip = document.createElement("button");
       chip.className = "chip" + (room === state.activeRoom ? " active" : "") + (c === 0 ? " zero" : "");
-      chip.textContent = `${room}（${c}）`;
+      chip.textContent = t("chip.roomCount", { room: roomLabel, count: c });
       chip.addEventListener("click", () => {
         state.activeRoom = room;
         renderChips();
@@ -696,15 +983,12 @@
   }
 
   function renderList() {
-    const list = state.activeRoom === "全部" ? state.items : state.items.filter((i) => i.room === state.activeRoom);
+    const list = state.activeRoom === ALL_ROOMS ? state.items : state.items.filter((i) => i.room === state.activeRoom);
     els.itemList.innerHTML = "";
     if (list.length === 0) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.textContent =
-        state.activeRoom === "全部"
-          ? "清單目前是空的，到商品列表頁或商品頁按愛心開始收藏吧！"
-          : `「${state.activeRoom}」還沒有商品`;
+      empty.textContent = state.activeRoom === ALL_ROOMS ? t("empty.allRooms") : t("empty.room", { room: state.activeRoom });
       els.itemList.appendChild(empty);
       return;
     }
@@ -712,12 +996,12 @@
       const row = document.createElement("div");
       row.className = "item-row";
       row.innerHTML = `
-        <input type="checkbox" class="item-checkbox" data-id="${item.id}" ${selectedIds.has(item.id) ? "checked" : ""} aria-label="選取 ${escapeHtml(item.name)}">
+        <input type="checkbox" class="item-checkbox" data-id="${item.id}" ${selectedIds.has(item.id) ? "checked" : ""} aria-label="${escapeHtml(t("item.selectAriaLabel", { name: item.name }))}">
         <div class="item-info">
           ${item.url ? `<a class="item-name" href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">${escapeHtml(item.name)}</a>` : `<div class="item-name">${escapeHtml(item.name)}</div>`}
           <div class="item-meta">
-            ${item.articleNo && item.articleNo !== "—" ? `<span>貨號 ${escapeHtml(item.articleNo)}</span>` : ""}
-            <span class="room-tag" data-id="${item.id}">${item.room} ▾</span>
+            ${item.articleNo && item.articleNo !== "—" ? `<span>${escapeHtml(t("item.articleNoPrefix", { code: item.articleNo }))}</span>` : ""}
+            <span class="room-tag" data-id="${item.id}">${escapeHtml(item.room)} ▾</span>
           </div>
           <div class="qty-row" data-id="${item.id}">
             <button class="qty-btn" data-act="dec">−</button>
@@ -727,7 +1011,7 @@
         </div>
         <div class="item-right">
           <button class="remove-btn" data-id="${item.id}">${ICONS.trash}</button>
-          <button class="item-price" type="button" data-id="${item.id}" title="點一下可以修改單價">${fmt(item.price * item.qty)}</button>
+          <button class="item-price" type="button" data-id="${item.id}" title="${t("item.priceEditTitle")}">${fmt(item.price * item.qty)}</button>
         </div>
       `;
       els.itemList.appendChild(row);
@@ -754,7 +1038,7 @@
       btn.addEventListener("click", async () => {
         selectedIds.delete(btn.getAttribute("data-id"));
         await storage.removeItem(btn.getAttribute("data-id"));
-        toast("已從清單移除");
+        toast(t("toast.itemRemoved"));
       });
     });
     els.itemList.querySelectorAll(".room-tag").forEach((tag) => {
@@ -781,9 +1065,11 @@
     input.type = "number";
     input.className = "item-price-input";
     input.min = "0";
-    input.step = "1";
+    // 0.01 而不是 1：歐元/英鎊這類有小數的幣別，手動修正單價時也要能輸入小數，
+    // 不要被 step="1" 的瀏覽器原生驗證擋掉或悄悄捨去小數，見 fmt() 的說明。
+    input.step = "0.01";
     input.value = item.price || "";
-    input.placeholder = "單價";
+    input.placeholder = t("item.priceInputPlaceholder");
     priceBtn.replaceWith(input);
     input.focus();
     input.select();
@@ -791,7 +1077,7 @@
     const commit = async () => {
       if (committed) return;
       committed = true;
-      const val = Math.max(0, Math.round(Number(input.value) || 0));
+      const val = Math.max(0, Number(input.value) || 0);
       await storage.updateItem(id, { price: val });
     };
     input.addEventListener("keydown", (e) => {
@@ -806,16 +1092,16 @@
 
   function renderTotals() {
     const total = roomTotal(state.activeRoom);
-    els.totalLabel.textContent = state.activeRoom === "全部" ? "總金額" : `${state.activeRoom} 小計`;
+    els.totalLabel.textContent = state.activeRoom === ALL_ROOMS ? t("totals.grand") : t("totals.roomSubtotal", { room: state.activeRoom });
     els.totalValue.textContent = fmt(total);
     els.headSubtitle.textContent =
-      state.items.length === 0 ? "尚未加入商品" : `${state.items.length} 項商品・${fmt(roomTotal("全部"))}`;
+      state.items.length === 0 ? t("drawer.emptySubtitle") : t("drawer.subtitleWithItems", { count: state.items.length, total: fmt(roomTotal(ALL_ROOMS)) });
     els.tabBadge.textContent = String(state.items.length);
   }
 
   // ---- 複選 / 全選 / 刪除已選取 ----
   function visibleItems() {
-    return state.activeRoom === "全部" ? state.items : state.items.filter((i) => i.room === state.activeRoom);
+    return state.activeRoom === ALL_ROOMS ? state.items : state.items.filter((i) => i.room === state.activeRoom);
   }
   /** 全選 checkbox 只操作「目前篩選出來看得到」的項目，跨空間刪除清單裡累積選取的其他項目不受影響 */
   function updateToolbar() {
@@ -823,7 +1109,7 @@
     const visibleSelectedCount = visible.filter((i) => selectedIds.has(i.id)).length;
     els.selectAllCheckbox.checked = visible.length > 0 && visibleSelectedCount === visible.length;
     els.selectAllCheckbox.indeterminate = visibleSelectedCount > 0 && visibleSelectedCount < visible.length;
-    els.bulkDeleteCount.textContent = String(selectedIds.size);
+    els.bulkDeleteLabel.textContent = t("toolbar.bulkDelete", { count: selectedIds.size });
     els.btnBulkDelete.hidden = selectedIds.size === 0;
   }
   function onToggleSelectAll() {
@@ -841,7 +1127,7 @@
     const ids = Array.from(selectedIds);
     selectedIds.clear();
     await storage.removeItems(ids);
-    toast(`已刪除 ${ids.length} 項商品`);
+    toast(t("toast.bulkDeleted", { count: ids.length }));
   }
 
   // ---- room popover：用於官網愛心按鈕攔截後 / 清單項目的空間標籤 ----
@@ -869,7 +1155,7 @@
 
     const label = document.createElement("div");
     label.className = "pop-label";
-    label.textContent = "加入到哪個空間？";
+    label.textContent = t("popover.chooseRoom");
     pop.appendChild(label);
 
     state.rooms.forEach((room) => {
@@ -878,7 +1164,7 @@
       b.addEventListener("click", async () => {
         if (opts.product) {
           await storage.setProductRoom(opts.product, room);
-          toast(`已加入「${room}」清單`);
+          toast(t("toast.addedToRoom", { room }));
         } else if (opts.itemId) {
           await storage.updateItem(opts.itemId, { room });
         }
@@ -890,10 +1176,10 @@
     if (opts.product && state.items.some((i) => storage.sameProduct(i, opts.product))) {
       const removeBtn = document.createElement("button");
       removeBtn.className = "danger";
-      removeBtn.textContent = "移除收藏";
+      removeBtn.textContent = t("popover.removeFavorite");
       removeBtn.addEventListener("click", async () => {
         await storage.removeProduct(opts.product);
-        toast("已移除收藏");
+        toast(t("toast.favoriteRemoved"));
         closePop();
       });
       pop.appendChild(removeBtn);
@@ -915,7 +1201,7 @@
       if (count === 0) {
         const del = document.createElement("button");
         del.textContent = "✕";
-        del.title = "移除此空間";
+        del.title = t("item.removeRoomTitle");
         del.addEventListener("click", async () => {
           state.rooms = state.rooms.filter((r) => r !== room);
           renderRoomManage();
@@ -928,6 +1214,10 @@
   function openSettings() {
     els.settingsEmail.value = state.settings.defaultEmail || "";
     els.settingsEnabledToggle.checked = state.settings.extensionEnabled !== false;
+    // settings.locale 是空字串代表使用者還沒手動選過，currentLocale 這時候已經是
+    // 依網站國別判斷出來的語言（doRefresh() 裡持續同步），直接拿來當下拉選單的
+    // 預選值，不需要另外一個「自動」選項。
+    els.settingsLocale.value = state.settings.locale || currentLocale;
     renderRoomManage();
     els.settingsScrim.classList.add("show");
   }
@@ -937,27 +1227,41 @@
   function addRoomFromInput() {
     const name = els.newRoomInput.value.trim();
     if (!name) return;
-    if (!state.rooms.includes(name)) state.rooms.push(name);
+    const key = normalizeRoomKey(name);
+    if (!state.rooms.some((r) => normalizeRoomKey(r) === key)) state.rooms.push(name);
     els.newRoomInput.value = "";
     renderRoomManage();
   }
-  /** 把預設的 8 個空間補回來（不會動到已刪除的商品，也不會影響自訂新增的空間） */
-  /** 只會把目前空間清單裡缺少的預設空間補回來，不會刪除任何自訂空間或動到商品 */
+  /**
+   * 只會把目前空間清單裡缺少的預設空間補回來，不會刪除任何自訂空間或動到商品。
+   * 用 normalizeRoomKey 比對「是否已存在」，不是單純的字串相等——如果直接用
+   * state.rooms.includes(room)，一旦清單裡卡著一個大小寫/用字不同的舊資料孤兒
+   * （例如「Living Room」而不是現在的「Living room」），這裡會誤判成「還沒有」而
+   * 把新的一份也加進去，變成兩個看起來重複的空間分類。這正是使用者這次回報「空間
+   * 分類重複」的實際成因之一：卡住不會被 cleanupRoomNamesForLocale() 辨識出來的舊
+   * 名稱，被這裡的 restoreDefaultRooms() 誤判成缺少而重複加入。
+   */
   function restoreDefaultRooms() {
-    storage.DEFAULT_ROOMS.forEach((room) => {
-      if (!state.rooms.includes(room)) state.rooms.push(room);
+    const existingKeys = new Set(state.rooms.map(normalizeRoomKey));
+    i18n.getDefaultRooms(currentLocale).forEach((room) => {
+      const key = normalizeRoomKey(room);
+      if (!existingKeys.has(key)) {
+        state.rooms.push(room);
+        existingKeys.add(key);
+      }
     });
     renderRoomManage();
-    toast("已把預設空間補回來");
+    toast(t("toast.roomsRestored"));
   }
   async function saveSettings() {
     await storage.setSettings({
       defaultEmail: els.settingsEmail.value.trim(),
       rooms: state.rooms,
-      extensionEnabled: els.settingsEnabledToggle.checked
+      extensionEnabled: els.settingsEnabledToggle.checked,
+      locale: els.settingsLocale.value
     });
     closeSettings();
-    toast(els.settingsEnabledToggle.checked ? "設定已儲存" : "已暫停擴充功能，商品頁的愛心恢復官網原本行為");
+    toast(els.settingsEnabledToggle.checked ? t("toast.settingsSaved") : t("toast.extensionPaused"));
   }
 
   // ---- 備份與還原：PDF 匯出時把清單編碼成一段純 ASCII 文字嵌進去，清單被誤刪的話，
@@ -1016,7 +1320,7 @@
     const raw = els.restoreTextarea.value;
     const idx = raw.indexOf(BACKUP_MARKER);
     if (idx === -1) {
-      toast("找不到備份標記，請確認整段複製貼上");
+      toast(t("toast.backupMarkerNotFound"));
       return;
     }
     // PDF 裡這段文字通常會換行顯示，從 PDF 複製出來時可能夾帶換行/空白，
@@ -1026,11 +1330,11 @@
     try {
       payload = JSON.parse(fromBase64Utf8(b64));
     } catch (e) {
-      toast("備份資料損壞或不完整，請確認整段複製貼上");
+      toast(t("toast.backupCorrupted"));
       return;
     }
     if (!payload || !Array.isArray(payload.items) || payload.items.length === 0) {
-      toast("這份備份沒有可以還原的商品");
+      toast(t("toast.backupEmpty"));
       return;
     }
     restoreParsedItems = payload.items;
@@ -1039,7 +1343,7 @@
   }
 
   function renderRestoreReview() {
-    els.restoreReviewSummary.textContent = `找到 ${restoreParsedItems.length} 項商品，取消勾選可以不匯入：`;
+    els.restoreReviewSummary.textContent = t("restore.reviewSummary", { count: restoreParsedItems.length });
     els.restoreCheckList.innerHTML = "";
     restoreParsedItems.forEach((item, idx) => {
       const row = document.createElement("label");
@@ -1048,7 +1352,7 @@
         <input type="checkbox" checked data-idx="${idx}">
         <span>
           <div class="restore-row-name">${escapeHtml(item.name)}</div>
-          <div class="restore-row-meta">${escapeHtml(item.room || "其他")}・${fmt(item.price || 0)} x${item.qty || 1}</div>
+          <div class="restore-row-meta">${escapeHtml(item.room || i18n.getDefaultRooms(currentLocale)[i18n.getDefaultRooms(currentLocale).length - 1])}・${fmt(item.price || 0)} x${item.qty || 1}</div>
         </span>
       `;
       els.restoreCheckList.appendChild(row);
@@ -1060,51 +1364,52 @@
       (cb) => restoreParsedItems[Number(cb.getAttribute("data-idx"))]
     );
     if (checked.length === 0) {
-      toast("沒有勾選任何商品");
+      toast(t("toast.nothingSelected"));
       return;
     }
     await storage.importItems(checked);
     closeRestoreModal();
-    toast(`已匯入 ${checked.length} 項商品`);
+    toast(t("toast.imported", { count: checked.length }));
   }
 
   // ---- actions: PDF / Email ----
   function buildPrintableDocument() {
-    const now = new Date().toLocaleString("zh-TW");
+    const now = new Date().toLocaleString(currentLocale);
     let body = "";
     state.rooms
       .filter((r) => roomCount(r) > 0)
       .forEach((room) => {
         const list = state.items.filter((i) => i.room === room);
-        body += `<h2>${escapeHtml(room)}　<small>小計 ${fmt(roomTotal(room))}</small></h2><table>
-          <thead><tr><th>商品</th><th>貨號</th><th>單價</th><th>數量</th><th>小計</th></tr></thead><tbody>`;
+        body += `<h2>${escapeHtml(room)}　<small>${escapeHtml(t("pdf.roomSubtotalSmall", { amount: fmt(roomTotal(room)) }))}</small></h2><table>
+          <thead><tr><th>${t("pdf.thProduct")}</th><th>${t("pdf.thArticleNo")}</th><th>${t("pdf.thUnitPrice")}</th><th>${t("pdf.thQty")}</th><th>${t("pdf.thSubtotal")}</th></tr></thead><tbody>`;
         list.forEach((i) => {
           body += `<tr><td>${escapeHtml(i.name)}</td><td>${escapeHtml(i.articleNo || "-")}</td><td>${fmt(i.price)}</td><td>${i.qty}</td><td>${fmt(i.price * i.qty)}</td></tr>`;
         });
         body += `</tbody></table>`;
       });
-    // 直接連到官網自己 host 的 logo 檔案（/webroot/img/logos/IKEA_logo.svg，TW／HK 都實測
-    // 存在同一個路徑），不是複製一份官方素材塞進擴充功能裡。連不到的話（離線、路徑改版）
-    // 用 onerror 換成純文字色塊，不會整個版面壞掉。
-    // 網域故意不用 location.hostname：在 planner.ikea.com.tw 按「匯出 PDF」時
-    // location.hostname 會是 planner.ikea.com.tw，那個網域下根本沒有這個 webroot 路徑
-    // （Planner 是完全不同的另一套系統），導致每次從 Planner 匯出都直接觸發 onerror、
-    // logo 一律變成純文字色塊——改成依商品所屬市場（TW/HK）固定連到對應的官網主站，
-    // 不管是從哪個頁面按下匯出都會拿到同一個、真的存在的 logo 網址。
-    const logoHost = storage.currentMarket() === "HK" ? "www.ikea.com.hk" : "www.ikea.com.tw";
-    const logoUrl = `https://${logoHost}/webroot/img/logos/IKEA_logo.svg`;
-    return `<!doctype html><html lang="zh-TW"><head><meta charset="utf-8"><title>IKEA 採購清單</title>
+    // 使用者明確要求：所有輸出/資訊一律不能出現 IKEA 官方 logo 標誌（不管是直接連到官網
+    // 自己 host 的 logo 檔案，還是用品牌色模仿 logo 觀感的純文字色塊 fallback）——這支擴充
+    // 功能本來就是非官方小工具，PDF 文件頭只留文字標題，不放任何形式的 IKEA 商標圖像。
+    return `<!doctype html><html lang="${currentLocale}"><head><meta charset="utf-8"><title>${escapeHtml(t("pdf.docTitle"))}</title>
       <style>
         body{font-family:-apple-system,"Microsoft JhengHei",sans-serif;color:#111;padding:32px;max-width:720px;margin:0 auto;}
-        .doc-header{display:flex;justify-content:space-between;align-items:flex-start;}
         h1{color:#0058A3;margin:0;font-size:22px;}
-        .logo-img{height:36px;width:auto;}
-        .logo-fallback{display:none;align-items:center;justify-content:center;height:36px;padding:0 14px;background:#0058A3;color:#FFDB00;font-weight:800;font-size:15px;border-radius:3px;letter-spacing:.5px;}
         .meta{color:#68707A;font-size:13px;margin:6px 0 24px;}
         h2{font-size:15px;border-bottom:2px solid #0058A3;padding-bottom:6px;margin-top:28px;}
         h2 small{color:#68707A;font-weight:400;font-size:12px;float:right;}
-        table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;}
-        th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #DEE1E4;}
+        /* 每個空間各自產生一個獨立的 <table>，原本沒有固定欄寬時，瀏覽器的 auto table-layout
+           會依「每一個 table 自己的內容」各自算欄寬——某個空間剛好都是短商品名稱、另一個
+           空間有很長的商品名稱，兩個 table 的「商品」欄寬度就會不一樣，肉眼看起來像是不同
+           空間的表頭沒對齊。改成 table-layout:fixed + 統一的百分比欄寬，讓文件裡所有表格
+           不管內容長短都用同一組欄寬，商品名稱欄位改成允許換行（原本沒有换行規則的話，
+           固定欄寬反而會讓長名稱被切斷或溢出）。 */
+        table{width:100%;border-collapse:collapse;font-size:13px;margin-top:8px;table-layout:fixed;}
+        th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #DEE1E4;overflow-wrap:break-word;}
+        th:nth-child(1),td:nth-child(1){width:38%;}
+        th:nth-child(2),td:nth-child(2){width:20%;}
+        th:nth-child(3),td:nth-child(3){width:16%;}
+        th:nth-child(4),td:nth-child(4){width:10%;}
+        th:nth-child(5),td:nth-child(5){width:16%;}
         th{color:#68707A;font-weight:600;}
         .grand{margin-top:24px;text-align:right;font-size:18px;font-weight:800;color:#0058A3;}
         .backup-block{margin-top:32px;padding-top:14px;border-top:1px dashed #DEE1E4;}
@@ -1114,26 +1419,22 @@
         @media print{ body{padding:0;} }
       </style></head><body>
       <div class="doc-header">
-        <h1>IKEA 採購清單</h1>
-        <div>
-          <img class="logo-img" src="${logoUrl}" alt="IKEA" onerror="this.style.display='none';this.nextElementSibling.style.display='flex';">
-          <div class="logo-fallback">IKEA</div>
-        </div>
+        <h1>${escapeHtml(t("pdf.docTitle"))}</h1>
       </div>
-      <div class="meta">產生時間：${now}</div>
+      <div class="meta">${escapeHtml(t("pdf.generatedAt", { time: now }))}</div>
       ${body}
-      <div class="grand">總金額：${fmt(roomTotal("全部"))}</div>
+      <div class="grand">${escapeHtml(t("pdf.grandTotal", { amount: fmt(roomTotal(ALL_ROOMS)) }))}</div>
       <div class="backup-block">
-        <div class="backup-label">◆ 備份資料 —— 清單如果不小心被刪除，整段複製下面這串文字，貼到擴充功能設定裡的「從備份還原」即可救回：</div>
+        <div class="backup-label">${escapeHtml(t("pdf.backupLabel"))}</div>
         <div class="backup-text">${escapeHtml(buildBackupText())}</div>
       </div>
-      <div class="footer-note">本工具由第三方獨立開發，非 IKEA 官方服務。</div>
+      <div class="footer-note">${escapeHtml(t("pdf.footerNote"))}</div>
       </body></html>`;
   }
 
   function onExportPdf() {
     if (state.items.length === 0) {
-      toast("清單是空的");
+      toast(t("toast.listEmpty"));
       return;
     }
     // 注意：不能加 noopener —— 加了之後 window.open() 一定回傳 null（規格就是這樣設計的，
@@ -1141,7 +1442,7 @@
     // 一定要拿到真正的視窗參照，所以這裡不能用 noopener。
     const w = window.open("", "_blank", "width=800,height=900");
     if (!w) {
-      toast("瀏覽器封鎖了新視窗，請允許彈出視窗後再試一次");
+      toast(t("toast.popupBlocked"));
       return;
     }
     w.document.write(buildPrintableDocument());
@@ -1154,12 +1455,12 @@
         /* 使用者可自行在新分頁按 Ctrl+P 另存為 PDF */
       }
     }, 350);
-    toast("已開啟列印視窗，選擇「另存為 PDF」即可儲存清單");
+    toast(t("toast.printOpened"));
   }
 
   function onEmailList() {
     if (state.items.length === 0) {
-      toast("清單是空的");
+      toast(t("toast.listEmpty"));
       return;
     }
     // 刻意不連動呼叫 onExportPdf()：兩個按鈕各自獨立，只做自己說的那件事，
@@ -1168,33 +1469,33 @@
     state.rooms
       .filter((r) => roomCount(r) > 0)
       .forEach((room) => {
-        lines.push(`【${room}】小計 ${fmt(roomTotal(room))}`);
+        lines.push(t("email.roomLine", { room, amount: fmt(roomTotal(room)) }));
         state.items
           .filter((i) => i.room === room)
           .forEach((i) => lines.push(`・${i.name} x${i.qty}　${fmt(i.price * i.qty)}`));
       });
-    lines.push("", `總金額：${fmt(roomTotal("全部"))}`);
+    lines.push("", t("pdf.grandTotal", { amount: fmt(roomTotal(ALL_ROOMS)) }));
     let body = lines.join("\n");
-    if (body.length > 1500) body = body.slice(0, 1500) + "\n…（清單較長，已截斷，完整內容請另外按「匯出 PDF」查看）";
+    if (body.length > 1500) body = body.slice(0, 1500) + "\n" + t("email.truncateNote");
     const to = state.settings.defaultEmail || "";
-    const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent("IKEA 採購清單")}&body=${encodeURIComponent(body)}`;
+    const mailto = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(t("pdf.docTitle"))}&body=${encodeURIComponent(body)}`;
     const a = document.createElement("a");
     a.href = mailto;
     document.body.appendChild(a);
     a.click();
     a.remove();
-    toast("已開啟郵件軟體，清單內容已帶入信件");
+    toast(t("toast.emailOpened"));
   }
 
   function toast(msg) {
-    const t = document.createElement("div");
-    t.className = "toast";
-    t.textContent = msg;
-    els.toastRegion.appendChild(t);
-    requestAnimationFrame(() => t.classList.add("show"));
+    const toastEl = document.createElement("div");
+    toastEl.className = "toast";
+    toastEl.textContent = msg;
+    els.toastRegion.appendChild(toastEl);
+    requestAnimationFrame(() => toastEl.classList.add("show"));
     setTimeout(() => {
-      t.classList.remove("show");
-      setTimeout(() => t.remove(), 220);
+      toastEl.classList.remove("show");
+      setTimeout(() => toastEl.remove(), 220);
     }, 2600);
   }
 
@@ -1215,7 +1516,7 @@
       openRoomPopover(anchorEl, { product });
     },
     /** 攔截到點擊，但抓不到商品名稱/價格時呼叫這裡，讓使用者至少知道發生了什麼事 */
-    notifyExtractionFailed: () => toast("無法辨識這個商品的資料，請到商品頁後再試一次"),
+    notifyExtractionFailed: () => toast(t("toast.extractionFailed")),
     /** IKEA Planner 設計組合頁：顯示/隱藏浮動的「加入採購清單」按鈕 */
     showPlannerQuickAdd,
     hidePlannerQuickAdd
