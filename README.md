@@ -1,10 +1,21 @@
 # IKEA Shopping List Helper (Chrome Extension)
 
-**[English]** | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+**[English]** | [繁體中文](docs/readme/README.zh-TW.md) | [简体中文](docs/readme/README.zh-CN.md) | [日本語](docs/readme/README.ja.md) | [한국어](docs/readme/README.ko.md) | [Deutsch](docs/readme/README.de.md) | [Français](docs/readme/README.fr.md) | [Nederlands](docs/readme/README.nl.md) | [Español](docs/readme/README.es.md) | [Italiano](docs/readme/README.it.md) | [Polski](docs/readme/README.pl.md)
+
+[![Version](https://img.shields.io/badge/version-1.0.0-0058A3)](manifest.json)
+[![Chrome Manifest V3](https://img.shields.io/badge/Chrome-Manifest%20V3-4285F4?logo=googlechrome&logoColor=white)](manifest.json)
+[![Languages](https://img.shields.io/badge/languages-11-FBD914)](#features)
+[![License: MIT](https://img.shields.io/badge/license-MIT-44A833)](LICENSE)
 
 Favorite items while browsing IKEA's official sites worldwide, organize them into room categories, and automatically total the cost — then export to PDF or send by email. **No IKEA account or login required.** Your list is stored locally in the browser (`chrome.storage.local`), scoped per market, and tied only to this Chrome profile.
 
 > This is an unofficial, independently built helper tool and is not affiliated with, endorsed by, or connected to Inter IKEA Systems B.V. in any way.
+
+## Demo
+
+<p align="center">
+  <img src="docs/assets/ikea-shopping-list-helper.gif" alt="IKEA Shopping List Helper: add a product, organize the list, and export it" width="960">
+</p>
 
 ## Supported sites
 
@@ -78,10 +89,14 @@ ikea-wishlist-extension/
 ├── icons/
 ├── background/
 │   └── service-worker.js   Toolbar icon click -> toggle panel
-└── content/
-    ├── site-adapter.js     Per-site selectors and data extraction
-    ├── i18n.js              zh-TW / zh-CN / en / ja / ko / de / fr / nl / es / it / pl translation dictionaries
-    ├── storage.js          chrome.storage.local data layer
-    ├── panel.js             Side panel UI (Shadow DOM)
-    └── content-script.js    Mounts the panel, intercepts favorite clicks
+├── content/
+│   ├── site-adapter.js     Per-site selectors and data extraction
+│   ├── i18n.js             zh-TW / zh-CN / en / ja / ko / de / fr / nl / es / it / pl translation dictionaries
+│   ├── storage.js          chrome.storage.local data layer
+│   ├── panel.js            Side panel UI (Shadow DOM)
+│   └── content-script.js    Mounts the panel, intercepts favorite clicks
+└── docs/
+    ├── assets/             Demo GIF, video, and poster
+    ├── readme/             Localized README files
+    └── google-web-store-assets/  Store listing copy, images, and upload ZIP
 ```

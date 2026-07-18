@@ -1,6 +1,6 @@
 # IKEA Boodschappenlijst Assistent (Chrome-extensie)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **[Nederlands]** | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | **[Nederlands]** | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 Voeg artikelen toe aan uw favorieten terwijl u door de officiële IKEA-websites wereldwijd bladert, organiseer ze in ruimtecategorieën en tel de kosten automatisch op — exporteer daarna naar PDF of verstuur de lijst per e-mail. **Geen IKEA-account of inloggen vereist.** Uw lijst wordt lokaal in de browser opgeslagen (`chrome.storage.local`), per markt gescheiden, en is alleen aan dit Chrome-profiel gekoppeld.
 
@@ -62,7 +62,7 @@ Op productpagina's (niet categorie-/lijstpagina's) verschijnt ook een zwevende k
 - Het verzenden van e-mail gebruikt een eenvoudige `mailto:`-link (opent uw eigen e-mailapp) — er is geen ondersteuning voor diensten van derden of bijlagen.
 - "Herstellen vanuit back-up" herkent alleen de eigen geëxporteerde PDF-back-uptekst van deze extensie.
 
-Voor gedetailleerde technische notities, de redenering achter de selectors en bevindingen per markt (alleen in Traditioneel Chinees), zie [DEVELOPMENT.md](DEVELOPMENT.md).
+Voor gedetailleerde technische notities, de redenering achter de selectors en bevindingen per markt (alleen in Traditioneel Chinees), zie [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Projectstructuur
 

@@ -1,6 +1,6 @@
 # IKEA 쇼핑 리스트 도우미 (Chrome 확장 프로그램)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | **[한국어]** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | **[한국어]** | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 전 세계 IKEA 공식 사이트를 둘러보며 상품을 즐겨찾기에 담고, 공간별로 정리하고, 금액을 자동으로 합산합니다. 마지막에는 PDF로 내보내거나 이메일로 목록을 보낼 수 있습니다. **IKEA 계정 로그인이 필요 없습니다.** 목록은 브라우저 로컬(`chrome.storage.local`)에 시장별로 나뉘어 저장되며, 이 Chrome 프로필에만 연결됩니다.
 
@@ -62,7 +62,7 @@
 - 이메일 전송은 단순 `mailto:` 링크(사용자의 메일 앱을 여는 방식)를 사용하며, 제3자 서비스나 첨부파일 기능은 없습니다.
 - "백업에서 복원"은 이 확장 프로그램 자체가 내보낸 PDF의 백업 텍스트만 인식합니다.
 
-선택자 판단 근거, 시장별 검증 세부 사항 등 기술적인 개발 노트(번체 중국어만 제공)는 [DEVELOPMENT.md](DEVELOPMENT.md)를 참고하세요.
+선택자 판단 근거, 시장별 검증 세부 사항 등 기술적인 개발 노트(번체 중국어만 제공)는 [DEVELOPMENT.md](../../DEVELOPMENT.md)를 참고하세요.
 
 ## 프로젝트 구조
 

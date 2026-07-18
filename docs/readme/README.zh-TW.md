@@ -1,6 +1,6 @@
 # IKEA 採購清單小幫手（Chrome 擴充功能）
 
-[English](README.md) | **[繁體中文]** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | **[繁體中文]** | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 在 IKEA 全球各國官網逛商品時，一鍵收藏到採購清單，依空間分類、自動加總金額，最後匯出 PDF 或用 Email 寄送清單內容。**不需要登入 IKEA 帳號**，清單存在瀏覽器本機（`chrome.storage.local`），依市場各自獨立，只跟這個 Chrome profile 綁定。
 
@@ -64,7 +64,7 @@
 - Email 寄送是用 `mailto:` 開啟你電腦上的郵件軟體，沒有串接任何第三方服務或附件功能。
 - 從備份還原只認得這個擴充功能自己匯出的 PDF 備份文字。
 
-完整的技術開發筆記（選擇器判斷依據、各市場實測細節，僅繁體中文）請見 [DEVELOPMENT.md](DEVELOPMENT.md)。
+完整的技術開發筆記（選擇器判斷依據、各市場實測細節，僅繁體中文）請見 [DEVELOPMENT.md](../../DEVELOPMENT.md)。
 
 ## 檔案結構
 

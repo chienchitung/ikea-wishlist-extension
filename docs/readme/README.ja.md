@@ -1,6 +1,6 @@
 # IKEA 買い物リスト アシスタント（Chrome拡張機能）
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | **[日本語]** | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | **[日本語]** | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 世界各国のIKEA公式サイトを閲覧しながら商品をお気に入りに登録し、部屋ごとに整理して、金額を自動集計。最後にPDF書き出しやメール送信でリストを共有できます。**IKEAアカウントへのログインは不要**。リストはブラウザ内（`chrome.storage.local`）に市場ごとに分けて保存され、このChromeプロファイルにのみ紐づきます。
 
@@ -62,7 +62,7 @@
 - メール送信は単純な `mailto:` リンク（お使いのメールアプリを開く）を使用しており、第三者サービスや添付ファイル機能はありません。
 - 「バックアップから復元」は、この拡張機能自体が書き出したPDFのバックアップテキストのみ認識します。
 
-選択子の判断根拠や各市場での検証詳細などの技術的な開発ノート（繁体字中国語のみ）は [DEVELOPMENT.md](DEVELOPMENT.md) をご覧ください。
+選択子の判断根拠や各市場での検証詳細などの技術的な開発ノート（繁体字中国語のみ）は [DEVELOPMENT.md](../../DEVELOPMENT.md) をご覧ください。
 
 ## プロジェクト構成
 

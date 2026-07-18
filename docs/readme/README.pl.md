@@ -1,6 +1,6 @@
 # Asystent listy zakupów IKEA (rozszerzenie Chrome)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | **[Polski]**
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | **[Polski]**
 
 Dodawaj produkty do ulubionych podczas przeglądania oficjalnych stron IKEA na całym świecie, organizuj je w kategorie pomieszczeń i automatycznie sumuj koszty — a następnie eksportuj do PDF lub wyślij listę e-mailem. **Nie jest wymagane konto IKEA ani logowanie.** Twoja lista jest przechowywana lokalnie w przeglądarce (`chrome.storage.local`), oddzielnie dla każdego rynku, i powiązana wyłącznie z tym profilem Chrome.
 
@@ -62,7 +62,7 @@ Na stronach produktów (nie na stronach kategorii/list) pojawia się również p
 - Wysyłanie e-maili korzysta z prostego linku `mailto:` (otwiera własną aplikację pocztową) — nie ma obsługi usług zewnętrznych ani załączników.
 - „Przywracanie z kopii zapasowej” rozpoznaje wyłącznie tekst kopii zapasowej PDF wyeksportowany przez to rozszerzenie.
 
-Szczegółowe notatki techniczne, uzasadnienie doboru selektorów oraz ustalenia dotyczące poszczególnych rynków (tylko w tradycyjnym chińskim) znajdują się w [DEVELOPMENT.md](DEVELOPMENT.md).
+Szczegółowe notatki techniczne, uzasadnienie doboru selektorów oraz ustalenia dotyczące poszczególnych rynków (tylko w tradycyjnym chińskim) znajdują się w [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Struktura projektu
 
