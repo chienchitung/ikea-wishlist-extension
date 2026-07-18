@@ -8,9 +8,11 @@ Markieren Sie Artikel beim Stöbern auf IKEAs offiziellen Websites weltweit als 
 
 ## Unterstützte Websites
 
-- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Taiwan / Hongkong (am gründlichsten getestet)
-- **`www.ikea.com/{Land}/{Sprache}/`** — IKEAs gemeinsame globale Plattform, die ~45 Märkte abdeckt (UK, Deutschland, USA, Frankreich, Japan, Australien, Kanada und mehr). Live getestet in UK, Deutschland und Korea; andere Märkte werden als kompatibel angenommen, aber nicht einzeln bestätigt.
-- `www.ikea.co.id` — Indonesien (nutzt dasselbe zugrunde liegende System wie Taiwan/Hongkong)
+Funktioniert auf offiziellen IKEA-Websites in **über 64 Ländern** – über IKEAs gemeinsame globale Plattform und eigenständige Marktseiten:
+
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) / [ikea.co.id](https://www.ikea.co.id/) — Taiwan / Hongkong / Indonesien (gleiches zugrunde liegendes System)
+- **`www.ikea.com/{Land}/{Sprache}/`** — IKEAs gemeinsame globale Plattform, die die meisten unterstützten Länder bedient (UK, Deutschland, USA, Frankreich, Japan, Australien, Kanada und mehr). Live getestet in UK, Deutschland und Korea; andere Märkte werden als kompatibel angenommen, aber nicht einzeln bestätigt.
+- `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — eigenständige Marktseiten
 - `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (individuelle Möbelkombinationen wie BILLY oder STORAGE ONE)
 - `www.ikea.cn` — Festlandchina. Eine dritte, völlig eigenständige Plattform (eigenes Komponentensystem, eigenes Favoriten-Button-Verhalten) — die Favoriten-Schaltfläche auf der Produktseite wird unterstützt; das Favorisieren über Karten auf Listen-/Suchergebnisseiten wurde noch nicht verifiziert (siehe Bekannte Einschränkungen).
 
@@ -56,7 +58,7 @@ Auf Produktseiten (nicht Kategorie-/Listenseiten) erscheint zusätzlich unten re
 
 ## Bekannte Einschränkungen
 
-- Nur UK, Deutschland und Korea wurden auf der globalen Plattform (`www.ikea.com/{Land}/{Sprache}/`) live getestet; die anderen ~40 Märkte werden als kompatibel angenommen, sind aber nicht bestätigt.
+- Nur UK, Deutschland und Korea wurden auf der globalen Plattform (`www.ikea.com/{Land}/{Sprache}/`) live getestet; die anderen Märkte auf dieser Plattform werden als kompatibel angenommen, sind aber nicht bestätigt.
 - Auf `www.ikea.cn` wird derzeit nur die Favoriten-Schaltfläche auf der Produktseite unterstützt. Karten auf Listen-/Suchergebnisseiten zeigen im abgemeldeten Zustand kein Favoriten-Symbol (möglicherweise ist eine Anmeldung oder ein Hover erforderlich) — dies wurde nicht verifiziert.
 - IKEA-Planner-Designs stellen keine zuverlässige Preis- oder Teileliste bereit — nur der Designcode und der Name werden automatisch erfasst; den Preis geben Sie selbst ein.
 - Der E-Mail-Versand nutzt einen einfachen `mailto:`-Link (öffnet Ihre eigene Mail-App) — es gibt keinen Drittanbieterdienst oder Anhang-Support.

@@ -8,9 +8,11 @@ Voeg artikelen toe aan uw favorieten terwijl u door de officiële IKEA-websites 
 
 ## Ondersteunde sites
 
-- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Taiwan / Hongkong (het meest grondig getest)
-- **`www.ikea.com/{land}/{taal}/`** — Het gedeelde wereldwijde platform van IKEA, dat ~45 markten bestrijkt (VK, Duitsland, VS, Frankrijk, Japan, Australië, Canada en meer). Live geverifieerd in het VK, Duitsland en Korea; andere markten worden als compatibel verondersteld maar niet afzonderlijk bevestigd.
-- `www.ikea.co.id` — Indonesië (gebruikt hetzelfde onderliggende systeem als Taiwan/Hongkong)
+Werkt op officiële IKEA-websites in **meer dan 64 landen**, via het gedeelde wereldwijde platform en zelfstandige marktsites:
+
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) / [ikea.co.id](https://www.ikea.co.id/) — Taiwan / Hongkong / Indonesië (hetzelfde onderliggende systeem)
+- **`www.ikea.com/{land}/{taal}/`** — Het gedeelde wereldwijde platform van IKEA, dat de meeste ondersteunde landen bedient (VK, Duitsland, VS, Frankrijk, Japan, Australië, Canada en meer). Live geverifieerd in het VK, Duitsland en Korea; andere markten worden als compatibel verondersteld maar niet afzonderlijk bevestigd.
+- `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — zelfstandige marktsites
 - `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (aangepaste meubelcombinaties zoals BILLY of STORAGE ONE)
 - `www.ikea.cn` — Vasteland-China. Een derde, volledig apart platform (eigen componentsysteem, eigen gedrag van de favorietenknop) — de favorietenknop op de productpagina wordt ondersteund; favorieten toevoegen via kaarten op lijst-/zoekresultatenpagina's is nog niet geverifieerd (zie Bekende beperkingen).
 
@@ -56,7 +58,7 @@ Op productpagina's (niet categorie-/lijstpagina's) verschijnt ook een zwevende k
 
 ## Bekende beperkingen
 
-- Alleen het VK, Duitsland en Korea zijn live geverifieerd op het wereldwijde platform (`www.ikea.com/{land}/{taal}/`); de andere ~40 markten worden als compatibel verondersteld maar zijn niet bevestigd.
+- Alleen het VK, Duitsland en Korea zijn live geverifieerd op het wereldwijde platform (`www.ikea.com/{land}/{taal}/`); de overige markten op dit platform worden als compatibel verondersteld maar zijn niet bevestigd.
 - Op `www.ikea.cn` wordt momenteel alleen de favorietenknop op de productpagina ondersteund. Kaarten op lijst-/zoekresultatenpagina's tonen geen favorietenpictogram wanneer u bent uitgelogd (mogelijk is inloggen of hoveren vereist) — dit is niet geverifieerd.
 - IKEA Planner-ontwerpen bieden geen betrouwbare prijs- of onderdelenlijst — alleen de ontwerpcode en naam worden automatisch vastgelegd; u voert de prijs zelf in.
 - Het verzenden van e-mail gebruikt een eenvoudige `mailto:`-link (opent uw eigen e-mailapp) — er is geen ondersteuning voor diensten van derden of bijlagen.

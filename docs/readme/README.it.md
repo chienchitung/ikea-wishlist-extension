@@ -8,9 +8,11 @@ Aggiungi articoli ai preferiti mentre navighi sui siti ufficiali IKEA in tutto i
 
 ## Siti supportati
 
-- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) — Taiwan / Hong Kong (il più testato)
-- **`www.ikea.com/{paese}/{lingua}/`** — La piattaforma globale condivisa di IKEA, che copre circa 45 mercati (Regno Unito, Germania, USA, Francia, Giappone, Australia, Canada e altri). Verificato dal vivo nel Regno Unito, in Germania e in Corea; gli altri mercati si presumono compatibili ma non confermati singolarmente.
-- `www.ikea.co.id` — Indonesia (utilizza lo stesso sistema sottostante di Taiwan/Hong Kong)
+Funziona sui siti ufficiali IKEA in **oltre 64 paesi**, tramite la piattaforma globale condivisa e siti di mercati indipendenti:
+
+- [ikea.com.tw](https://www.ikea.com.tw/zh) / [ikea.com.hk](https://www.ikea.com.hk/zh) / [ikea.co.id](https://www.ikea.co.id/) — Taiwan / Hong Kong / Indonesia (stesso sistema sottostante)
+- **`www.ikea.com/{paese}/{lingua}/`** — La piattaforma globale condivisa di IKEA, che serve la maggior parte dei paesi supportati (Regno Unito, Germania, USA, Francia, Giappone, Australia, Canada e altri). Verificato dal vivo nel Regno Unito, in Germania e in Corea; gli altri mercati si presumono compatibili ma non confermati singolarmente.
+- `ikea.pr`, `ikea.com.do`, `ikea.gr`, `ikea.is`, `ikea.bg`, `ikea.com.tr`, `ikea.com.cy` — siti di mercati indipendenti
 - `planner.ikea.com.tw` / `planner.ikea.com.hk` — IKEA Planner (combinazioni di mobili personalizzate come BILLY o STORAGE ONE)
 - `www.ikea.cn` — Cina continentale. Una terza piattaforma completamente separata (proprio sistema di componenti, proprio comportamento del pulsante preferiti) — il pulsante preferiti della pagina prodotto è supportato; l'aggiunta ai preferiti dalle schede nelle pagine di elenco/risultati di ricerca non è ancora stata verificata (vedi Limitazioni note).
 
@@ -56,7 +58,7 @@ Sulle pagine prodotto (non sulle pagine di categoria/elenco) appare anche un pul
 
 ## Limitazioni note
 
-- Solo Regno Unito, Germania e Corea sono stati verificati dal vivo sulla piattaforma globale (`www.ikea.com/{paese}/{lingua}/`); gli altri ~40 mercati si presumono compatibili ma non confermati.
+- Solo Regno Unito, Germania e Corea sono stati verificati dal vivo sulla piattaforma globale (`www.ikea.com/{paese}/{lingua}/`); gli altri mercati su questa piattaforma si presumono compatibili ma non confermati.
 - Su `www.ikea.cn` è attualmente supportato solo il pulsante preferiti della pagina prodotto. Le schede nelle pagine di elenco/risultati di ricerca non mostrano un'icona preferiti da disconnessi (potrebbe essere necessario l'accesso o il passaggio del mouse) — questo non è stato verificato.
 - I progetti IKEA Planner non espongono un elenco affidabile di prezzi o componenti — solo il codice e il nome del progetto vengono acquisiti automaticamente; il prezzo va inserito manualmente.
 - L'invio via e-mail utilizza un semplice link `mailto:` (apre la tua app di posta) — non c'è alcun servizio di terze parti né supporto per gli allegati.
