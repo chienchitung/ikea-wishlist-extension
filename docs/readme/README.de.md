@@ -1,6 +1,6 @@
 # IKEA Einkaufslisten-Assistent (Chrome-Erweiterung)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | **[Deutsch]** | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | **[Deutsch]** | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 Markieren Sie Artikel beim Stöbern auf IKEAs offiziellen Websites weltweit als Favoriten, ordnen Sie sie Raumkategorien zu und lassen Sie die Kosten automatisch summieren — exportieren Sie die Liste anschließend als PDF oder senden Sie sie per E-Mail. **Kein IKEA-Konto oder Login erforderlich.** Ihre Liste wird lokal im Browser gespeichert (`chrome.storage.local`), nach Markt getrennt, und ist nur an dieses Chrome-Profil gebunden.
 
@@ -62,7 +62,7 @@ Auf Produktseiten (nicht Kategorie-/Listenseiten) erscheint zusätzlich unten re
 - Der E-Mail-Versand nutzt einen einfachen `mailto:`-Link (öffnet Ihre eigene Mail-App) — es gibt keinen Drittanbieterdienst oder Anhang-Support.
 - „Aus Backup wiederherstellen" erkennt nur den eigenen exportierten PDF-Backup-Text dieser Erweiterung.
 
-Detaillierte technische Notizen, Selektor-Begründungen und marktspezifische Erkenntnisse (nur auf Traditionellem Chinesisch) finden Sie in [DEVELOPMENT.md](DEVELOPMENT.md).
+Detaillierte technische Notizen, Selektor-Begründungen und marktspezifische Erkenntnisse (nur auf Traditionellem Chinesisch) finden Sie in [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Projektstruktur
 

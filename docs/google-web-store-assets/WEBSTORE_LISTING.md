@@ -6,7 +6,7 @@ Everything below is drafted in English, ready to paste into the Chrome Web Store
 
 ## 1. Package tab
 
-Upload: `webstore-package/ikea-wishlist-extension-v1.0.0.zip`
+Upload: `docs/google-web-store-assets/ikea-shopping-list-helper-v1.0.0.zip`
 
 ---
 
@@ -118,7 +118,7 @@ Either satisfies the Chrome Web Store's requirement — use `PRIVACY.md` until t
 
 ## 4. Chrome Web Store assets
 
-Upload-ready RGB PNG files are available in [`docs/google-web-store-assets/`](docs/google-web-store-assets/):
+Upload-ready RGB PNG files and the extension ZIP are stored together in this folder:
 
 - **Product-page screenshot** — `screenshot-product-page-extension-1280x800.png` (1280×800), captured from the extension running on IKEA Sweden in English.
 - **PDF export screenshot** — `screenshot-pdf-export-1280x800.png` (1280×800), showing the exported item table and total.
@@ -126,8 +126,10 @@ Upload-ready RGB PNG files are available in [`docs/google-web-store-assets/`](do
 - **Marquee promo tile** — `promo-marquee-1400x560.png` (1400×560).
 - **Alternate marquee layout** — `promo-marquee-1280x800.png` (1280×800).
 - **Icon** — `icons/icon128.png`, also declared in the extension manifest.
+- **Extension package** — `ikea-shopping-list-helper-v1.0.0.zip`, with `manifest.json` at the ZIP root as required by the Chrome Web Store.
 
 Run `python scripts/capture-web-store-assets.py` to regenerate the screenshots and promo artwork.
+Run `python scripts/build-web-store-package.py` to regenerate the upload ZIP from the current manifest, background script, content scripts, and icons.
 
 ---
 

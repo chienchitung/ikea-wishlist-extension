@@ -1,6 +1,6 @@
 # 開發筆記（Traditional Chinese only — 內部維護參考，不提供翻譯）
 
-這份文件收錄的是選擇器判斷依據、bug 根因分析、各市場實測細節這類開發過程中的技術筆記，主要給日後維護這支擴充功能的人（包含未來的自己）參考，不是使用者說明文件。使用者導向的說明請見 [README.md](README.md)（英文為主）或對應語言版本（[README.zh-TW.md](README.zh-TW.md)／[README.ja.md](README.ja.md)／[README.ko.md](README.ko.md)）。
+這份文件收錄的是選擇器判斷依據、bug 根因分析、各市場實測細節這類開發過程中的技術筆記，主要給日後維護這支擴充功能的人（包含未來的自己）參考，不是使用者說明文件。使用者導向的說明請見 [README.md](README.md)（英文為主）或對應語言版本（[README.zh-TW.md](docs/readme/README.zh-TW.md)／[README.ja.md](docs/readme/README.ja.md)／[README.ko.md](docs/readme/README.ko.md)）。
 
 ## 已移除的功能：一鍵加入官網購物車
 

@@ -1,6 +1,6 @@
 # Asistente de lista de la compra IKEA (extensión de Chrome)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | **[Español]** | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | **[Español]** | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 Marca artículos como favoritos mientras navegas por los sitios oficiales de IKEA en todo el mundo, organízalos en categorías de habitaciones y suma el coste automáticamente — luego expórtalo a PDF o envía la lista por correo electrónico. **No se requiere cuenta de IKEA ni inicio de sesión.** Tu lista se almacena localmente en el navegador (`chrome.storage.local`), separada por mercado, y solo está vinculada a este perfil de Chrome.
 
@@ -62,7 +62,7 @@ En las páginas de producto (no en las páginas de categoría/listado), también
 - El envío de correo utiliza un simple enlace `mailto:` (abre tu propia aplicación de correo) — no hay servicio de terceros ni compatibilidad con archivos adjuntos.
 - "Restaurar desde una copia de seguridad" solo reconoce el texto de copia de seguridad de PDF exportado por esta misma extensión.
 
-Para notas técnicas detalladas, el razonamiento detrás de los selectores y hallazgos por mercado (solo en chino tradicional), consulta [DEVELOPMENT.md](DEVELOPMENT.md).
+Para notas técnicas detalladas, el razonamiento detrás de los selectores y hallazgos por mercado (solo en chino tradicional), consulta [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Estructura del proyecto
 

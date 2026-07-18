@@ -1,6 +1,6 @@
 # 宜家采购清单小助手（Chrome 扩展程序）
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | **[简体中文]** | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | **[简体中文]** | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 在宜家全球各国官网逛商品时，一键收藏到采购清单，按空间分类、自动合计金额，最后导出 PDF 或用邮件发送清单内容。**不需要登录宜家账号**，清单保存在浏览器本地（`chrome.storage.local`），按市场各自独立存储，只与这个 Chrome 用户配置文件绑定。
 
@@ -62,7 +62,7 @@
 - 邮件发送使用的是 `mailto:` 链接打开你电脑上的邮件应用，没有对接任何第三方服务或附件功能。
 - "从备份还原"只能识别这个扩展程序自己导出的 PDF 备份文字。
 
-完整的技术开发笔记（选择器判断依据、各市场实测细节，仅提供繁体中文版本）请见 [DEVELOPMENT.md](DEVELOPMENT.md)。
+完整的技术开发笔记（选择器判断依据、各市场实测细节，仅提供繁体中文版本）请见 [DEVELOPMENT.md](../../DEVELOPMENT.md)。
 
 ## 项目结构
 

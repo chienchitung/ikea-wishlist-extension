@@ -1,6 +1,6 @@
 # Assistente lista della spesa IKEA (estensione Chrome)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | **[Italiano]** | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | [Français](README.fr.md) | [Nederlands](README.nl.md) | [Español](README.es.md) | **[Italiano]** | [Polski](README.pl.md)
 
 Aggiungi articoli ai preferiti mentre navighi sui siti ufficiali IKEA in tutto il mondo, organizzali in categorie di stanze e somma automaticamente il costo — poi esporta in PDF o invia la lista via e-mail. **Non è richiesto alcun account IKEA né l'accesso.** La tua lista viene salvata localmente nel browser (`chrome.storage.local`), separata per mercato, ed è collegata solo a questo profilo Chrome.
 
@@ -62,7 +62,7 @@ Sulle pagine prodotto (non sulle pagine di categoria/elenco) appare anche un pul
 - L'invio via e-mail utilizza un semplice link `mailto:` (apre la tua app di posta) — non c'è alcun servizio di terze parti né supporto per gli allegati.
 - "Ripristina dal backup" riconosce solo il testo di backup del PDF esportato da questa stessa estensione.
 
-Per note tecniche dettagliate, il ragionamento dietro i selettori e i risultati per mercato (solo in cinese tradizionale), vedi [DEVELOPMENT.md](DEVELOPMENT.md).
+Per note tecniche dettagliate, il ragionamento dietro i selettori e i risultati per mercato (solo in cinese tradizionale), vedi [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Struttura del progetto
 

@@ -1,6 +1,6 @@
 # Assistant liste d'achats IKEA (extension Chrome)
 
-[English](README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | **[Français]** | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
+[English](../../README.md) | [繁體中文](README.zh-TW.md) | [简体中文](README.zh-CN.md) | [日本語](README.ja.md) | [한국어](README.ko.md) | [Deutsch](README.de.md) | **[Français]** | [Nederlands](README.nl.md) | [Español](README.es.md) | [Italiano](README.it.md) | [Polski](README.pl.md)
 
 Ajoutez des articles à vos favoris en parcourant les sites officiels d'IKEA dans le monde entier, organisez-les par pièce et calculez automatiquement le total — puis exportez en PDF ou envoyez la liste par e-mail. **Aucun compte IKEA ni connexion requis.** Votre liste est stockée localement dans le navigateur (`chrome.storage.local`), séparée par marché, et liée uniquement à ce profil Chrome.
 
@@ -62,7 +62,7 @@ Sur les pages produit (pas les pages de catégorie/liste), un bouton flottant «
 - L'envoi par e-mail utilise un simple lien `mailto:` (ouvre votre propre application de messagerie) — il n'y a pas de service tiers ni de prise en charge des pièces jointes.
 - « Restaurer depuis une sauvegarde » ne reconnaît que le texte de sauvegarde PDF exporté par cette extension elle-même.
 
-Pour des notes techniques détaillées, le raisonnement derrière les sélecteurs et les constats par marché (en chinois traditionnel uniquement), consultez [DEVELOPMENT.md](DEVELOPMENT.md).
+Pour des notes techniques détaillées, le raisonnement derrière les sélecteurs et les constats par marché (en chinois traditionnel uniquement), consultez [DEVELOPMENT.md](../../DEVELOPMENT.md).
 
 ## Structure du projet
 
